@@ -161,6 +161,49 @@
     scrollbar-width: none;  /* Firefox */
   }
 }
+/*
+ * Maven prototype (Mesh's product UI inside the case study). Scoped to .maven-ui so nothing
+ * leaks into the portfolio's own type and buttons.
+ */
+.maven-ui *,
+.maven-ui *::before,
+.maven-ui *::after { box-sizing: border-box; }
+.maven-ui button { font: inherit; margin: 0; padding: 0; background: none; border: 0; color: inherit; cursor: pointer; }
+.maven-ui button:disabled { cursor: default; }
+.maven-ui button:focus-visible,
+.maven-ui textarea:focus-visible { outline: 2px solid #1565bc; outline-offset: 2px; }
+.maven-ta { resize: none; border: 0; outline: none; background: transparent; font: inherit; color: #333; width: 100%; height: 100%; padding: 0; margin: 0; display: block; border-radius: 2px; transition: background-color .25s; }
+.maven-ta::placeholder { color: #999; }
+.maven-link:hover:not(:disabled) { color: #104f95 !important; }
+.maven-icon:hover { background: #eef2f6; }
+.maven-bird { transition: padding .35s var(--ease-editorial), gap .35s var(--ease-editorial), opacity .2s, transform .12s; }
+.maven-bird-label { display: inline-block; transition: max-width .35s var(--ease-editorial), opacity .25s; }
+.maven-panel { scrollbar-width: thin; }
+.maven-range { -webkit-appearance: none; appearance: none; width: 100%; height: 24px; background: transparent; margin: 0; display: block; position: relative; cursor: pointer; }
+.maven-range:focus { outline: none; }
+.maven-range::-webkit-slider-runnable-track { height: 24px; background: transparent; }
+.maven-range::-webkit-slider-thumb { -webkit-appearance: none; width: 23px; height: 23px; margin-top: .5px; border-radius: 6px; background: #fff; border: 1px solid #9fc3e3; box-shadow: 0 1px 3px rgb(16 24 40 / .12); transition: transform .15s; }
+.maven-range::-moz-range-track { height: 24px; background: transparent; }
+.maven-range::-moz-range-thumb { width: 21px; height: 21px; border-radius: 6px; background: #fff; border: 1px solid #9fc3e3; }
+.maven-range:focus-visible::-webkit-slider-thumb { border-color: #1565bc; box-shadow: 0 0 0 3px rgb(21 101 188 / .2); }
+@keyframes maven-open { from { clip-path: inset(80% 1% 2% 78% round 8px); opacity: .4; } to { clip-path: inset(0 0 0 0 round 8px); opacity: 1; } }
+@keyframes maven-close { from { clip-path: inset(0 0 0 0 round 8px); opacity: 1; } to { clip-path: inset(80% 1% 2% 78% round 8px); opacity: 0; } }
+@keyframes maven-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes maven-spin { to { transform: rotate(360deg); } }
+@keyframes maven-shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+@keyframes maven-pulse { 0%, 100% { opacity: .45; } 50% { opacity: 1; } }
+.maven-open { animation: maven-open .38s cubic-bezier(.2, .8, .2, 1); }
+.maven-close { animation: maven-close .26s ease-in forwards; }
+.maven-in { animation: maven-in .26s ease-out; }
+.maven-spin { position: absolute; left: 50%; top: 50%; width: 1200px; height: 1200px; margin: -600px 0 0 -600px; background: conic-gradient(from 0deg, #008ef0, #ec3b64, #ffc200, #5cc461, #008ef0); opacity: .45; animation: maven-spin 3s linear infinite; }
+.maven-shimmer { color: transparent; background: linear-gradient(90deg, #333 0%, #333 35%, #8fb4e0 50%, #333 65%, #333 100%); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; animation: maven-shimmer 1.6s linear infinite; }
+.maven-pulse { animation: maven-pulse 1.4s ease-in-out infinite; }
+@keyframes maven-click { from { transform: translate(-50%, -50%) scale(.3); opacity: .55; } to { transform: translate(-50%, -50%) scale(1.6); opacity: 0; } }
+.maven-click { animation: maven-click .5s ease-out forwards; }
+@media (prefers-reduced-motion: reduce) {
+  .maven-open, .maven-close, .maven-in, .maven-spin, .maven-shimmer, .maven-pulse, .maven-click { animation-duration: 1ms; animation-iteration-count: 1; }
+}
+
 /* How far the work cartridge stands off its rest: up when lifted, negative when pressed in.
    Registered so it can be transitioned. */
 @property --lift {

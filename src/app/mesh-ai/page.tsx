@@ -1,167 +1,115 @@
 "use client";
 
-import React, { useEffect, useState, useRef } from 'react';
-import Link from 'next/link';
-import { NavItem } from '@/components/LeftNavbar';
-import SectionTitle from '@/components/SectionTitle';
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import Landing from "@/components/maven/Landing";
+import FlowSection from "@/components/maven/FlowSection";
+import Story from "@/components/maven/Story";
+import MavenNav, { NAV_IDS, navLabel } from "@/components/maven/MavenNav";
+import { FlowProgressProvider } from "@/components/maven/progress";
+import { FLOWS } from "@/components/maven/content";
+import { rephraseTour, toneTour, analyzeTour } from "@/components/maven/scripts";
+import { Ending } from "@/components/v2/sections/Closing";
 
-const SECTIONS = [
-    'Overview'
-];
+// Maven, the Mesh.ai case study: the overview, three flows that play themselves and can be
+// taken over, then the story in seven stages.
 
-export default function MeshAI() {
-    const [activeSection, setActiveSection] = useState(SECTIONS[0]);
-    const isManualScrolling = useRef(false);
-    const observer = useRef<IntersectionObserver | null>(null);
+const PLAY = [
+  { flow: FLOWS[0], preset: "empty", script: rephraseTour },
+  { flow: FLOWS[1], preset: "returning", script: toneTour },
+  { flow: FLOWS[2], preset: "open", script: analyzeTour },
+] as const;
 
-    useEffect(() => {
-        // Using IntersectionObserver to detect which section is in view
-        observer.current = new IntersectionObserver((entries) => {
-            if (isManualScrolling.current) return;
+function Divider() {
+  return <div aria-hidden="true" className="my-24 h-px bg-chalk" />;
+}
 
-            // Iterate and find entries that are passing the viewport near top threshold
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    setActiveSection(entry.target.id);
-                }
-            });
-        }, {
-            root: null,
-            // Offset logic: triggers when element crosses near top [10% to 50% from top of screen]
-            rootMargin: '-10% 0px -60% 0px',
-            threshold: 0
-        });
+function Column({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="px-10 lg:px-16">
+      <div className="mx-auto max-w-[1056px]">{children}</div>
+    </div>
+  );
+}
 
-        SECTIONS.forEach(section => {
-            const el = document.getElementById(section);
-            if (el) observer.current?.observe(el);
-        });
+export default function MavenCaseStudy() {
+  const [active, setActive] = useState(NAV_IDS[0]);
+  const jumping = useRef(false);
 
-        return () => {
-            observer.current?.disconnect();
-        };
-    }, []);
-
-    const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, section: string) => {
-        e.preventDefault();
-        isManualScrolling.current = true;
-        setActiveSection(section);
-
-        const el = document.getElementById(section);
-        if (el) {
-            el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-
-            // Re-enable observational behavior tracking post scroll (approx 800ms)
-            setTimeout(() => {
-                isManualScrolling.current = false;
-            }, 800);
-        }
-    };
-
-    return (
-        <div className="flex w-full min-h-screen bg-white">
-            {/* Left sticky navigation */}
-            <aside className="w-[256px] h-screen sticky top-0 border-r border-grey-10 shrink-0 bg-white flex flex-col">
-                {/* Logo Container - border removed directly below logo container */}
-                <div className="h-[96px] flex items-center">
-                    <Link
-                        href="/"
-                        className="ml-[28px] flex items-center hover:opacity-80 transition-opacity"
-                        aria-label="Home"
-                    >
-                        <img
-                            src="/logofull.svg"
-                            alt="Logo"
-                            className="h-[48px] w-auto object-contain"
-                        />
-                    </Link>
-                </div>
-
-                {/* Navigation Items (stacked exactly one below the other with no gaps) */}
-                <nav className="flex flex-col w-full h-full overflow-y-auto">
-                    {SECTIONS.map((section) => (
-                        <NavItem
-                            key={section}
-                            label={section}
-                            active={activeSection === section}
-                            onClick={(e) => handleNavClick(e, section)}
-                        />
-                    ))}
-                </nav>
-            </aside>
-
-            {/* Main Page Content - sections added here corresponding strictly to nav items */}
-            <main className="flex-1 relative overflow-x-hidden">
-                {SECTIONS.map((section) => (
-                    <React.Fragment key={section}>
-                        <section
-                            id={section}
-                            className={`flex flex-col items-center w-full ${section === 'Overview' ? '' : 'py-[56px]'}`}
-                        >
-                            {section === 'Overview' && (
-                                <div className="w-full h-[70vh] min-h-[500px] bg-[#fafafa] border-b border-[#E5E7EB] flex items-center justify-center">
-                                    {/* Auto-playing Cloudinary embed space */}
-                                    <span className="text-[#9CA3AF] font-inter text-sm">Cloudinary Embed Space</span>
-                                </div>
-                            )}
-                            <div className={`flex flex-col items-start w-full max-w-[960px] gap-[12px] ${section === 'Overview' ? 'py-[56px]' : ''}`}>
-                                {section === 'Overview' ? (
-                                    <>
-                                        <SectionTitle title="Mesh AI" />
-                                        <p className="text-body-m">Engineering a high-trust AI Co-Pilot for Enterprise Performance Management.</p>
-
-                                        <div className="flex flex-row w-full max-w-[960px] gap-[24px] h-fit">
-                                            {[
-                                                { value: '~$5k', subtitle: 'Saved per Manager / Year', icon: '/assets/Review settings/up.svg' },
-                                                { value: '60%', subtitle: 'Faster Completion Time', icon: '/assets/Review settings/up.svg' },
-                                                { value: '215%', subtitle: 'Increase in Feedback Quality', icon: '/assets/Review settings/down.svg' },
-                                                { value: '63%', subtitle: 'Initial Adoption Rate', icon: '/assets/Review settings/up.svg' }
-                                            ].map((stat, i) => (
-                                                <div key={i} className="flex-1 flex flex-col h-[132px] rounded-[12px] bg-[#f5f7f9] overflow-hidden border border-[#D9DCDE]/50 shadow-[0px_0px_2px_0px_rgba(217,220,222,0.4)] p-[20px] justify-start items-start gap-[12px]">
-                                                    <div className="flex flex-row items-end">
-                                                        <span className="font-inter font-semibold text-grey-50 text-[40px] leading-[1.2em]">
-                                                            {stat.value}
-                                                        </span>
-                                                        <img src={stat.icon} alt="" className="ml-[4px] mb-[4px] shrink-0" />
-                                                    </div>
-                                                    <div className="font-inter font-normal text-grey-70 text-[14px] tracking-[0.02em] leading-[16px] w-full">
-                                                        {stat.subtitle}
-                                                    </div>
-                                                </div>
-                                            ))}
-                                        </div>
-
-                                        <p className="text-body-r mt-[12px]">
-                                            We replaced the intimidating blank text box with a guided AI workflow that cites real employee data. By keeping the manager as the final editor, Mesh AI accelerates the review process by 60% while completely mitigating the risk of AI hallucinations or biased feedback.
-                                        </p>
-
-                                        <div className="flex flex-row w-full max-w-[960px] gap-[12px] h-fit mt-[24px]">
-                                            <div className="flex flex-col gap-[8px] w-[333px]">
-                                                <div className="text-body-m">Team</div>
-                                                <div className="text-body-r whitespace-pre-wrap">
-                                                    {`6 Developers\n1 Product Leader\n1 Product Designer (Me)`}
-                                                </div>
-                                            </div>
-                                            <div className="flex flex-col gap-[8px] flex-1">
-                                                <div className="text-body-m">Tools</div>
-                                                <div className="text-body-r whitespace-pre-wrap">
-                                                    {`Figma\nCoda\nMiro`}
-                                                </div>
-                                            </div>
-                                            <div className="flex flex-col gap-[8px] flex-1">
-                                                <div className="text-body-m">Disciplines</div>
-                                                <div className="text-body-r whitespace-pre-wrap">
-                                                    {`Product Strategy\nExperience Research\nInteraction Design`}
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </>
-                                ) : null}
-                            </div>
-                        </section>
-                    </React.Fragment>
-                ))}
-            </main>
-        </div>
+  // Highlight the section crossing the upper part of the viewport.
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (jumping.current) return;
+        for (const entry of entries) if (entry.isIntersecting) setActive(entry.target.id);
+      },
+      { rootMargin: "-15% 0px -70% 0px" },
     );
+    NAV_IDS.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    });
+    return () => observer.disconnect();
+  }, []);
+
+  const jump = (e: React.MouseEvent, id: string) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    e.preventDefault();
+    jumping.current = true;
+    if (NAV_IDS.includes(id)) setActive(id);
+    el.scrollIntoView({ behavior: "smooth", block: "start" });
+    history.replaceState(null, "", `#${id}`);
+    window.setTimeout(() => (jumping.current = false), 900);
+  };
+
+  // In-page links in the content (the hero button, the decision cards) glide like the nav.
+  const onContentClick = (e: React.MouseEvent) => {
+    const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[href^="#"]');
+    if (a) jump(e, a.getAttribute("href")!.slice(1));
+  };
+
+  return (
+    <FlowProgressProvider>
+      <div className="flex min-h-screen bg-paper font-ui text-ink">
+        <MavenNav active={active} onJump={jump} />
+
+        <div className="min-w-0 flex-1">
+          {/* Tablet: the side nav folds into a slim top bar */}
+          <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-nav-rule bg-parchment px-10 lg:hidden">
+            <Link href="/" aria-label="Home">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/logofull.svg" alt="Harsha Peddinti" className="h-9 w-auto" />
+            </Link>
+            <span className="text-sm text-ashen">{navLabel(active)}</span>
+          </header>
+
+          <main className="pt-16 lg:pt-24" onClick={onContentClick}>
+            <section id="overview" aria-label="Overview" className="scroll-mt-24">
+              <Column>
+                <Landing />
+              </Column>
+            </section>
+
+            {PLAY.map(({ flow, preset, script }) => (
+              <div key={flow.id}>
+                <Divider />
+                <Column>
+                  <FlowSection flow={flow} preset={preset} script={script} />
+                </Column>
+              </div>
+            ))}
+
+            <Divider />
+            <Column>
+              <Story />
+            </Column>
+
+            <div aria-hidden="true" className="mt-24 h-px bg-chalk" />
+            <Ending />
+          </main>
+        </div>
+      </div>
+    </FlowProgressProvider>
+  );
 }
