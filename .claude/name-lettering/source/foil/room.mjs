@@ -1,0 +1,1 @@
+import { chrome } from "./chrome.mjs"; const c = await chrome(); try { await c.go("room.html", "!!window.done", 100); console.log("room saved"); } catch (e) { console.log(e.message, c.log); } await c.close(); process.exit(0);
