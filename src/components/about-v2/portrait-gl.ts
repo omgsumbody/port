@@ -100,23 +100,26 @@ export type PortraitGL = {
   dispose: () => void;
 };
 
-export function createPortraitGL(canvas: HTMLCanvasElement, images: HTMLImageElement[]): PortraitGL {
-  // premultiplied alpha all the way through, so soft cut-out edges stay clean when mixed
+export async function createPortraitGL(canvas: HTMLCanvasElement, images: ImageBitmap[]): Promise<PortraitGL> {
+  // premultiplied alpha all the way through, which the images have already, so soft cut-out edges stay clean when mixed
   const gl = canvas.getContext("webgl", { alpha: true, antialias: false });
   if (!gl) throw new Error("WebGL unavailable");
+  const parallel = gl.getExtension("KHR_parallel_shader_compile"); // before anything is compiled, or it won't be
 
   const shader = (type: number, src: string) => {
     const s = gl.createShader(type)!;
     gl.shaderSource(s, src);
     gl.compileShader(s);
-    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s) ?? "shader");
     return s;
   };
   const program = gl.createProgram()!;
   gl.attachShader(program, shader(gl.VERTEX_SHADER, VERT));
   gl.attachShader(program, shader(gl.FRAGMENT_SHADER, FRAG));
   gl.linkProgram(program);
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program) ?? "link");
+  gl.flush(); // or the browser may wait before it even begins
+  // Asking how it went makes the browser finish it on the spot, so that waits until it is done.
+  while (parallel && !gl.isContextLost() && !gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR)) await new Promise((go) => setTimeout(go, 30));
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program) || "link");
   gl.useProgram(program);
 
   const quad = gl.createBuffer();
@@ -126,7 +129,6 @@ export function createPortraitGL(canvas: HTMLCanvasElement, images: HTMLImageEle
   gl.enableVertexAttribArray(aPos);
   gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
 
-  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
   const textures = images.map((img) => {
     const t = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, t);
