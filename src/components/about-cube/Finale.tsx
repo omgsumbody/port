@@ -17,7 +17,7 @@ const GLOWS = 6500; // and for the grey cube, before anything is said about it
 
 type State = "idle" | "stare" | "grey" | "end";
 
-const K = "min(100vw / 1440, 100dvh / 684)";
+const K = "[--k:min(100vw/1440,100dvh/684)] max-md:[--k:calc(100vw/520)]";
 const k = (n: number) => `calc(var(--k) * ${n})`;
 /** Something of the logo's size, in the middle, where the cube has come to rest (flow.ts). */
 const THERE = "absolute top-[46%] left-1/2 h-[46dvh] -translate-x-1/2 -translate-y-1/2";
@@ -75,8 +75,7 @@ export default function Finale({ on }: { on: boolean }) {
     <section
       aria-label="One more thing"
       // It lies over the whole page, so only what is in it takes clicks.
-      className={`pointer-events-none fixed top-0 left-0 z-25 h-dvh w-screen text-center transition-opacity duration-250 ease-out ${on ? "" : "opacity-0"}`}
-      style={{ ["--k" as string]: K }}
+      className={`pointer-events-none fixed top-0 left-0 z-25 h-dvh w-screen text-center transition-opacity duration-250 ease-out ${K} ${on ? "" : "opacity-0"}`}
       // Whoever gets here with the keyboard has to see it.
       onFocus={() => on || window.scrollTo(0, document.documentElement.scrollHeight)}
     >

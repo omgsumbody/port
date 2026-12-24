@@ -1,9 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type ComponentType, type MouseEvent, type RefObject } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { preloadImage } from "@/components/stories/preload";
 import { isIntroPlaying, onIntroReveal, setHeroReady } from "@/lib/boot";
+import type HomeStory from "./HomeStory";
+import { MENU } from "./MenuBar";
 import Popup, { type Opens, type Page } from "./Popup";
 import { busy, calm } from "./calm";
 import { leave } from "./leave";
@@ -13,7 +16,8 @@ import { createMotion, type Hit, type Motion, type Room } from "./motion";
 import { LETTERING } from "./lettering";
 import { letteringOutline, roundedBox } from "./outlines";
 import { BIGGEST, createSize } from "./size";
-import { px, u } from "./units";
+import { onPhone, u, unit, usePhone } from "./units";
+import s from "./home.module.css";
 import type { Blocks } from "./blocks";
 import type { Cube } from "./cube";
 import type { Debris } from "./debris";
@@ -32,11 +36,12 @@ import type { Skin } from "./skin";
  *
  * The menu keeps to the top and the blocks to the bottom, so a taller window only gives the cube more
  * room. From here to About and back the page stays, and only stands still meanwhile (about-cube/Stage.tsx).
+ *
+ * On a phone one block at a time stands in the middle, and the ball goes to the one that is swiped there. A tap opens its
+ * story (HomeStory.tsx) instead of the film. The name wobbles there when it is hit again, and doesn't break. Where everything
+ * is, on both, stands in home.module.css.
  */
 
-const CORNER = 20; // the blocks' corners
-const NAME = 1194; // the name from end to end, a little wider than the row of blocks
-const SUNK = 18; // how much of the name's feet the blocks hide
 export const CUBE = 53; // half the cube, side to side
 export const START = { x: 159, y: 282 }; // where it sets off from, from the right and the top
 const CHANGED_FOR = 3.6; // seconds before something that was hit goes back
@@ -44,13 +49,6 @@ const SETTLED = 0.9; // seconds before a hit on the changed name can pop it; unt
 
 const REST = "#efece6"; // the name at rest
 const SILVER = "#aeb4bc"; // and hit, if the materials can't be drawn
-
-const STAGE: CSSProperties = {
-  ["--u" as string]: "min(100vw / 2000, 100dvh / 1125)",
-  ["--block" as string]: px(349),
-  ["--gap" as string]: px(26),
-  ["--row" as string]: "calc(var(--block) * 3 + var(--gap) * 2)",
-};
 
 /** What whoever leads from here to About and back needs to know and do (about-cube/flow.ts). */
 export type Home = {
@@ -71,6 +69,8 @@ type Props = {
   /** Nobody is here yet: it gets ready, and stands still. */
   asleep: boolean;
 };
+/** What it takes to open a block's story. */
+type Told = { Shown: ComponentType<ComponentProps<typeof HomeStory>>; stories: ComponentProps<typeof HomeStory>["stories"] };
 
 export default function CubeHome({ menu, onReady, onLoaded, asleep }: Props) {
   const stageRef = useRef<HTMLElement>(null);
@@ -78,6 +78,7 @@ export default function CubeHome({ menu, onReady, onLoaded, asleep }: Props) {
   const skinRef = useRef<HTMLCanvasElement>(null);
   const debrisRef = useRef<HTMLCanvasElement>(null);
   const blocksRef = useRef<HTMLCanvasElement>(null);
+  const rowRef = useRef<HTMLDivElement>(null);
   const pointAt = useRef<(i: number) => void>(() => {});
   const popups = useRef<(Opens | null)[]>([]);
   const page = useRef<Page>({ stop: () => {}, lift: () => null, go: () => {}, loaded: Promise.resolve() });
@@ -85,6 +86,21 @@ export default function CubeHome({ menu, onReady, onLoaded, asleep }: Props) {
   const router = useRouter();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [flat, setFlat] = useState(false); // no WebGL: the drawn logo stands in, still
+  const phone = usePhone();
+  const told = useRef<Promise<Told>[]>([]);
+  const [open, setOpen] = useState<(Told & { block: HTMLElement }) | null>(null); // the story that is
+
+  const load = (i: number) =>
+    (told.current[i] ??= Promise.all([import("./HomeStory"), WORK[i].story!()]).then(([{ default: Shown }, story]) => {
+      story.slides[0].preload?.forEach(preloadImage);
+      return { Shown, stories: [story] };
+    }));
+
+  // On a phone the second block is in the middle from the start.
+  useLayoutEffect(() => {
+    const row = rowRef.current!;
+    row.scrollLeft = (row.scrollWidth - row.clientWidth) / 2;
+  }, []);
 
   useEffect(() => {
     const stage = stageRef.current;
@@ -93,29 +109,37 @@ export default function CubeHome({ menu, onReady, onLoaded, asleep }: Props) {
     const debrisCanvas = debrisRef.current;
     const blocksCanvas = blocksRef.current;
     const canvas = canvasRef.current;
+    const row = rowRef.current;
     const bar = menu.current;
-    if (!stage || !name || !skinCanvas || !debrisCanvas || !blocksCanvas || !canvas || !bar) return;
+    if (!stage || !name || !skinCanvas || !debrisCanvas || !blocksCanvas || !canvas || !row || !bar) return;
     const { asleep, onReady, onLoaded } = started.current;
 
     const things = new Map<string, HTMLElement | SVGElement>();
     stage.querySelectorAll<HTMLElement | SVGElement>("[data-solid]").forEach((el) => things.set(el.dataset.solid!, el));
 
+    const tucked = (i: number) => onPhone() && MENU[i].tucked; // behind the burger, where the cube can't hit it
     let nameBox = { left: 0, top: 0, width: 1, height: 1 }; // at its own size
-    let blockBoxes = [nameBox];
+    let blockBoxes = [nameBox]; // where they are among each other: on a phone the canvas is swiped along with them
+    let corner = 0; // how round they are
     const measure = (): Room => {
       const frame = stage.getBoundingClientRect();
       const boxOf = (el: Element) => {
         const b = el.getBoundingClientRect();
         return { left: b.left - frame.left, top: b.top - frame.top, width: b.width, height: b.height };
       };
-      const unit = Math.min(frame.width / 2000, frame.height / 1125);
-      const boxes = (kind: string, lively: boolean, corner: number) =>
-        [...things].filter(([id]) => id.startsWith(kind)).map(([id, el]) => roundedBox(id, lively, boxOf(el), corner));
-      const blocks = boxes("block", false, CORNER * unit);
       nameBox = boxOf(name);
-      blockBoxes = WORK.map((_, i) => boxOf(things.get(`block-${i}`)!));
+      const from = boxOf(row);
+      const boxes = WORK.map((_, i) => boxOf(things.get(`block-${i}`)!));
+      blockBoxes = boxes.map((b) => ({ ...b, left: b.left - from.left + row.scrollLeft, top: b.top - from.top }));
+      corner = parseFloat(getComputedStyle(things.get("block-0")!).borderTopLeftRadius);
+      // On a phone they are one long floor to the cube, wherever they have been swiped to.
+      const floor = onPhone() ? [{ ...boxes[0], left: -frame.width, width: frame.width * 3 }] : boxes;
+      const blocks = floor.map((box, i) => roundedBox(`block-${i}`, false, box, corner));
       const letters = letteringOutline("name", nameBox, Math.min(...blocks.map((o) => o.top)) + 1);
-      return { width: frame.width, height: frame.height, unit, half: CUBE * unit, obstacles: [...bar.measure().map((box, i) => roundedBox(`menu-${i}`, true, box, Infinity)), ...letters, ...blocks] };
+      const items = bar.measure().flatMap((box, i) => (tucked(i) ? [] : roundedBox(`menu-${i}`, true, box, Infinity)));
+      const burger = bar.burger();
+      if (burger) items.push(roundedBox("burger", false, burger, Infinity));
+      return { width: frame.width, height: frame.height, unit: unit(), half: CUBE * unit(), obstacles: [...items, ...letters, ...blocks] };
     };
 
     // ─── What a hit does ───
@@ -123,7 +147,7 @@ export default function CubeHome({ menu, onReady, onLoaded, asleep }: Props) {
     let skin: Skin | null = null; // what the name turns into
     let debris: Debris | null = null; // and what is left of it when that bursts
     let blocks: Blocks | null = null; // what the case study blocks show
-    let pointed = -1; // the one of them that is pointed at
+    let pointed = onPhone() ? 1 : -1; // the one of them that is pointed at, or that is in the middle
     const itemOf = (id: string) => Number(id.slice(5));
     const size = createSize();
     // A place on the stage as one on the lettering, in its own units, and how many of those go to a
@@ -289,7 +313,8 @@ export default function CubeHome({ menu, onReady, onLoaded, asleep }: Props) {
       motion.resize(room);
       cube.resize(room.half);
       skin?.resize(nameBox, BIGGEST);
-      blocks?.resize(blockBoxes, CORNER * room.unit);
+      blocks?.resize(blockBoxes, corner);
+      onSwipe(); // a phone that is turned may have another one in the middle
       draw();
     };
     const resized = new ResizeObserver(fit);
@@ -304,6 +329,11 @@ export default function CubeHome({ menu, onReady, onLoaded, asleep }: Props) {
       motion?.lift();
       motion?.pointer(at(e));
     };
+    const onSwipe = () => {
+      if (!onPhone() || !blockBoxes[1]) return;
+      const i = Math.round(row.scrollLeft / (blockBoxes[1].left - blockBoxes[0].left));
+      if (i !== pointed) pointAt.current(i);
+    };
     const onLeave = () => motion?.pointer(null);
     const onUp = (e: PointerEvent) => e.pointerType !== "mouse" && onLeave();
     let item = 0;
@@ -316,7 +346,8 @@ export default function CubeHome({ menu, onReady, onLoaded, asleep }: Props) {
       } else if (key === "m") {
         const { left, top, width, height } = bar.boxes[item];
         onHit(`menu-${item}`, { force: 0.8, x: left + width / 2, y: top + height, nx: 0, ny: 1 });
-        item = (item + 1) % bar.boxes.length;
+        do item = (item + 1) % bar.boxes.length;
+        while (tucked(item));
       }
     };
 
@@ -354,8 +385,8 @@ export default function CubeHome({ menu, onReady, onLoaded, asleep }: Props) {
           await blocks.ready;
           if (gone || !blocks) return;
           blocks.point(pointed);
-          if (still) blocks.skip();
-          blocks.resize(blockBoxes, CORNER * room.unit);
+          if (still || onPhone()) blocks.skip();
+          blocks.resize(blockBoxes, corner);
           blocks.draw();
           stage.dataset.live = "";
         })
@@ -388,9 +419,11 @@ export default function CubeHome({ menu, onReady, onLoaded, asleep }: Props) {
         .then(() => (gone || still || !skin ? undefined : bar.load()))
         .then(calm)
         .then(() => (gone ? undefined : onLoaded()))
-        // Bursting needs a canvas of its own, over the whole stage. Without it the name only wobbles.
-        .then(() => import("./debris"))
-        .then(async ({ createDebris }) => {
+        .then(async () => {
+          if (gone) return;
+          if (onPhone()) return void WORK.forEach(({ story }, i) => story && load(i).catch(() => {}));
+          // Bursting needs a canvas of its own, over the whole stage. Without it the name only wobbles.
+          const { createDebris } = await import("./debris");
           if (gone || still || !skin) return;
           debris = createDebris(debrisCanvas, calm);
           fitDebris(measure());
@@ -464,6 +497,7 @@ export default function CubeHome({ menu, onReady, onLoaded, asleep }: Props) {
     blocksCanvas.addEventListener("webglcontextlost", lostBlocks);
     skinCanvas.addEventListener("webglcontextlost", lost);
     debrisCanvas.addEventListener("webglcontextlost", lostDebris);
+    row.addEventListener("scroll", onSwipe, { passive: true });
 
     return () => {
       gone = true;
@@ -482,6 +516,7 @@ export default function CubeHome({ menu, onReady, onLoaded, asleep }: Props) {
       blocksCanvas.removeEventListener("webglcontextlost", lostBlocks);
       skinCanvas.removeEventListener("webglcontextlost", lost);
       debrisCanvas.removeEventListener("webglcontextlost", lostDebris);
+      row.removeEventListener("scroll", onSwipe);
       cube?.dispose();
       skin?.dispose();
       debris?.dispose();
@@ -500,18 +535,34 @@ export default function CubeHome({ menu, onReady, onLoaded, asleep }: Props) {
     page.current.stop();
     leave(to, router.push, () => stageRef.current?.querySelector("dialog[open]") || page.current.go());
   };
+  /** A block opens: into its story or its film, or it leads to its page. */
+  const onOpen = (i: number, href: string) => async (e: MouseEvent<HTMLElement>) => {
+    const block = e.currentTarget;
+    if (onPhone() && WORK[i].story) {
+      if (!plain(e)) return;
+      const it = await load(i).catch(() => null);
+      if (!it) return window.location.reload(); // the connection was gone, and a page doesn't ask for the same file twice
+      page.current.stop();
+      setOpen({ ...it, block });
+    } else if (WORK[i].film && !onPhone()) {
+      if (plain(e)) popups.current[i]?.open();
+    } else onLeave(href)(e);
+  };
+  /** On a phone only the one in the middle opens. Any other comes there first. */
+  const toMiddle = (e: MouseEvent) => {
+    const block = (e.target as Element).closest("[data-solid]");
+    if (!block || !onPhone()) return;
+    const { left, width } = block.getBoundingClientRect();
+    const off = left + width / 2 - window.innerWidth / 2;
+    if (Math.abs(off) < width / 2) return;
+    e.preventDefault();
+    e.stopPropagation();
+    rowRef.current!.scrollBy({ left: off, behavior: "smooth" });
+  };
 
   return (
-    <main ref={stageRef} className="relative isolate h-dvh w-full overflow-hidden bg-white text-[#1b2330]" style={STAGE}>
-      {/* Placed by a transform alone: browsers move anything else onto whole pixels, a little off what is painted over it. */}
-      <h1
-        aria-label={LETTERING.name}
-        className="absolute top-0 left-0 m-0"
-        style={{
-          width: u(NAME),
-          transform: `translate(calc(50vw - 50%), calc(100dvh - 100% - ${px(49)} - ${px(291)} + ${px(SUNK)}))`,
-        }}
-      >
+    <main ref={stageRef} className={`relative isolate h-dvh w-full overflow-hidden bg-white text-[#1b2330] ${s.stage}`}>
+      <h1 aria-label={LETTERING.name} className={s.name}>
         <svg ref={nameRef} aria-hidden viewBox={`0 0 ${LETTERING.width} ${LETTERING.height}`} className="block h-auto w-full overflow-visible">
           <path
             d={LETTERING.d}
@@ -526,44 +577,25 @@ export default function CubeHome({ menu, onReady, onLoaded, asleep }: Props) {
       <canvas ref={skinRef} aria-hidden className="pointer-events-none absolute top-0 left-0" />
       <canvas ref={debrisRef} aria-hidden className="pointer-events-none absolute top-0 left-0" style={{ display: "none" }} />
 
-      {/* Each block's own background is a still picture of what the canvas over it shows. The names are on top of that. */}
-      <div className="pointer-events-none absolute inset-0 z-10 flex items-end justify-center" style={{ paddingBottom: px(49), gap: "var(--gap)" }}>
-        {WORK.map(({ name, href, film }, i) => {
+      <div ref={rowRef} className={s.row} onClickCapture={toMiddle}>
+        {WORK.map(({ name, href, film, story }, i) => {
           const onPoint = () => {
+            if (onPhone()) return;
             pointAt.current(i);
             popups.current[i]?.load(); // the film is there by the time it is wanted
           };
           const shared = {
             "data-solid": `block-${i}`,
-            className: "pointer-events-auto relative bg-[url(/home-cube/blocks.webp)] outline-offset-4 focus-visible:outline-2 focus-visible:outline-[#1b2330] in-data-live:bg-none",
-            style: {
-              width: "var(--block)",
-              height: px(291),
-              borderRadius: u(CORNER),
-              backgroundSize: "var(--row) 100%",
-              backgroundPositionX: `calc((var(--block) + var(--gap)) * ${-i})`,
-            },
+            className: `${s.block} outline-offset-4 focus-visible:outline-2 focus-visible:outline-[#1b2330]`,
+            style: { ["--place" as string]: i },
             onPointerEnter: onPoint,
             onPointerLeave: (e: { pointerType: string }) => e.pointerType === "mouse" && pointAt.current(-1),
             onFocus: onPoint,
-            onBlur: () => pointAt.current(-1),
+            onBlur: () => onPhone() || pointAt.current(-1),
           };
-          const label = (
-            <span
-              className="absolute z-1 leading-[1.2] whitespace-nowrap text-[#6a655d]"
-              style={{ left: u(20), bottom: u(15), fontSize: `clamp(12px, ${u(19)}, 24px)` }}
-            >
-              {name}
-            </span>
-          );
+          const label = <span className={s.label}>{name}</span>;
           return href ? (
-            <Link
-              key={name}
-              href={href}
-              aria-haspopup={film && "dialog"}
-              onClick={film ? (e) => plain(e) && popups.current[i]?.open() : onLeave(href)}
-              {...shared}
-            >
+            <Link key={name} href={href} aria-haspopup={(film || story) && "dialog"} onClick={onOpen(i, href)} {...shared}>
               {label}
             </Link>
           ) : (
@@ -580,8 +612,11 @@ export default function CubeHome({ menu, onReady, onLoaded, asleep }: Props) {
         {flat && <img src="/logo.svg" alt="" className="absolute max-w-none" style={{ right: u(START.x - CUBE * 1.371), top: u(START.y - CUBE * 1.558), height: u(CUBE * 3.116) }} />}
       </div>
 
+      <p className={s.note}>Best viewed on desktop.</p>
+
       {WORK.map(
         ({ name, href, film }, i) =>
+          phone === false &&
           href &&
           film && (
             <Popup
@@ -594,6 +629,16 @@ export default function CubeHome({ menu, onReady, onLoaded, asleep }: Props) {
               onLeave={onLeave(href)}
             />
           ),
+      )}
+      {open && (
+        <open.Shown
+          stories={open.stories}
+          block={open.block}
+          onClose={() => {
+            setOpen(null);
+            page.current.go();
+          }}
+        />
       )}
     </main>
   );

@@ -5,6 +5,8 @@ import s from "./about.module.css";
  * copying copies itself, and instinct tests yours. Everything around them stays as it is, or makes way in its own line.
  *
  * At rest they are plain text. Whatever else they need is there only while they play.
+ *
+ * Without a pointer a tap sets them off for a while. Only those play then that need no room beside their word.
  */
 
 type Play = {
@@ -318,10 +320,31 @@ const TOYS = {
   },
 } satisfies Record<string, Toy>;
 
+const BY_TAP: ToyName[] = ["slides", "fonts"];
+const PLAYS = 3000; // milliseconds after a tap
+
 /** From now on it plays. Returns what stops it. */
 export function play(el: HTMLElement, name: ToyName) {
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const byTap = window.matchMedia("(hover: none)").matches;
+  if (byTap && !BY_TAP.includes(name)) return;
   const { enter, leave, move, click }: Play = TOYS[name](el, el.firstElementChild as HTMLElement);
+  if (byTap) {
+    let timer = 0;
+    el.onclick = (e) => {
+      if (!timer) enter(e as PointerEvent);
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        timer = 0;
+        leave();
+      }, PLAYS);
+    };
+    return () => {
+      window.clearTimeout(timer);
+      el.onclick = null;
+      leave();
+    };
+  }
   [el.onpointerenter, el.onpointerleave, el.onpointermove, el.onclick] = [enter, leave, move ?? null, click ?? null];
   return () => {
     el.onpointerenter = el.onpointerleave = el.onpointermove = el.onclick = null;

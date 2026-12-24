@@ -1,8 +1,8 @@
 import { busy } from "@/components/home-cube/calm";
 import { CUBE, START, type Home } from "@/components/home-cube/CubeHome";
 import { LOGO_POSE } from "@/components/home-cube/cube-shape";
-import { textSize } from "@/components/home-cube/units";
-import { HEAD, PUSH, WIDE, WORD } from "./measures";
+import { onPhone, textSize, unit, windowSize } from "@/components/home-cube/units";
+import { BEHIND, HEAD, PUSH, WIDE, WORD } from "./measures";
 import { createPlainCube, createWordCube, type Turn, type WordCube } from "./word-cube";
 
 /*
@@ -12,6 +12,8 @@ import { createPlainCube, createWordCube, type Turn, type WordCube } from "./wor
  * it, opened into the word for what is there, and turns to the next one while the white between two parts goes by. At the end it
  * closes and goes to the middle. From one page to the other it flies, and for that time it follows both of them, first more the
  * one and then more the other: so it sets out at the speed it had, and arrives at the speed it goes on with.
+ *
+ * On a phone it stands behind the text instead, as wide as the screen, and turns where the text leaves a gap.
  *
  * It only draws while something moves.
  */
@@ -73,11 +75,14 @@ const reach = ([x, y, z, w]: Turn) =>
     Math.abs(2 * (x * y + z * w)) + Math.abs(1 - 2 * (x * x + z * z)) + Math.abs(2 * (y * z - x * w)),
   );
 
-/** Where it stands on About, and half its size there. */
+/** Where it stands on About, half its size there, and from where to where the next part comes up while it turns, in ems from the top. */
 function room() {
-  const [w, h, em] = [window.innerWidth, window.innerHeight, textSize()];
-  const half = (WORD / 2) * FULL * em;
-  return { w, h, em, half, x: w / 2 - (WIDE / 2 + PUSH) * em + half, y: (HEAD + WORD / 2) * em };
+  const [w, h] = windowSize();
+  const em = textSize();
+  const behind = onPhone();
+  const { word, head } = behind ? BEHIND : { word: WORD, head: HEAD };
+  const half = (word / 2) * FULL * em;
+  return { w, h, em, half, behind, x: behind ? w / 2 : w / 2 - (WIDE / 2 + PUSH) * em + half, y: (head + word / 2) * em, turns: behind ? [50, 30] : [36, 18.4] };
 }
 
 function createFlow() {
@@ -113,17 +118,17 @@ function createFlow() {
 
   /** It turns to a part's word while that part is on its way up, and then stands still until the next one is. */
   const want = () => {
-    const { h, em } = room();
+    const { h, em, turns } = room();
     const y = window.scrollY;
     const [second, third, end] = sheet!.tops();
-    const turn = (top: number) => clamp((36 * em - (top - y)) / (17.6 * em));
+    const turn = (top: number) => clamp((turns[0] * em - (top - y)) / ((turns[0] - turns[1]) * em));
     const at = turn(second) + turn(third) + clamp(1 - (end - y) / (0.53 * Math.min(h, 45 * em)));
     return calmly ? Math.round(at) : at;
   };
 
   /** How it stands on About. */
   const beside = (): Spot & { cut: number } => {
-    const { w, h, x, y, half } = room();
+    const { w, h, x, y, half, behind } = room();
     const i = Math.min(Math.floor(p), 2);
     const t = smooth(p - i);
     const [a, b] = [POSES[i], POSES[i + 1]];
@@ -133,7 +138,8 @@ function createFlow() {
     const straight = then(about(1, -yaw), about(0, pitch));
     const turn = then(then(straight, about(0, tilt.y)), about(1, tilt.x));
     // Closed it is no bigger than its word, and turned by hand it reaches no further than without: so it never touches the text.
-    const size = (half * mix(1 / reach(LOGO_POSE), 1, e) * reach(straight)) / reach(turn);
+    // On a phone it steps back as it turns, or it would reach out of the screen.
+    const size = behind ? half / reach(turn) : (half * mix(1 / reach(LOGO_POSE), 1, e) * reach(straight)) / reach(turn);
     // In the end it is as big as the picture of the logo there.
     const end = i < 2 ? 0 : t;
     const cut = (1 - smooth(clamp((p - 2) * 1.7 - 0.7))) * smooth(clamp(e * 1.4));
@@ -141,7 +147,7 @@ function createFlow() {
   };
   /** And at home. Until the home page has its own, where that will set out from. */
   const drifting = (): Spot => {
-    const u = Math.min(window.innerWidth / 2000, window.innerHeight / 1125);
+    const u = unit();
     return home?.cube() ?? { x: window.innerWidth - START.x * u, y: START.y * u, half: CUBE * u, turn: LOGO_POSE };
   };
 
@@ -240,9 +246,9 @@ function createFlow() {
   const paint = (still: boolean) => {
     if (!cube || !canvas || !away) return;
     const pixels = window.devicePixelRatio || 1;
-    const fine = still ? pixels : Math.min(pixels, 1.5); // sharper once it stands still
-    const { h, half: big } = room();
-    const side = Math.ceil((Math.max(big * 2.9, h * 0.5) + 16) * fine);
+    const { h, half: big, behind } = room();
+    const fine = Math.min(pixels, still ? (behind ? 2 : Infinity) : 1.5); // sharper once it stands still
+    const side = Math.ceil((Math.max(big * (behind ? 2.1 : 2.9), h * 0.5) + 16) * fine);
     if (canvas.width !== side) {
       canvas.width = canvas.height = side;
       canvas.style.width = canvas.style.height = `${side / fine}px`;
@@ -259,7 +265,7 @@ function createFlow() {
     // The canvas always lands on whole pixels, and the cube makes up the difference in it, so it glides without shimmering.
     const [left, top] = [x, y].map((v) => Math.round((v - side / fine / 2) * pixels) / pixels);
     canvas.style.transform = `translate(${left}px, ${top}px)`;
-    canvas.style.zIndex = f === 1 ? "20" : "40";
+    canvas.style.zIndex = f === 1 || behind ? "20" : "40";
     const view = { x: (x - left) * fine, y: (y - top) * fine, half: half * fine, turn, cut: at.cut, looks: still ? 2 : 1 };
     const now = JSON.stringify([side, view]);
     if (now !== shown) cube.draw(view); // while the page scrolls past a word, that stays as it is

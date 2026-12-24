@@ -107,7 +107,7 @@ const perfectlyNineties = localFont({
 
 export const metadata: Metadata = {
   title: "Harsha Peddinti",
-  description: "Responsive Next.js Template",
+  description: "Harsha Peddinti is a product designer who builds. Nine years, always joining while the product was bare bones and staying until people relied on it.",
   icons: {
     // src/app/favicon.ico is picked up on its own as the fallback
     icon: { url: "/logo.svg", type: "image/svg+xml" },

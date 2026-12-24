@@ -6,7 +6,7 @@ import CubeHome from "@/components/home-cube/CubeHome";
 import MenuBar from "@/components/home-cube/MenuBar";
 import { calm, heed, inTurn, quiet } from "@/components/home-cube/calm";
 import type { Menu } from "@/components/home-cube/menu";
-import { UNIT } from "@/components/home-cube/units";
+import { UNITS } from "@/components/home-cube/units";
 import { JOBS, PORTRAIT } from "./content";
 import { flow } from "./flow";
 
@@ -99,7 +99,7 @@ export default function Stage({ children }: { children: ReactNode }) {
 
   return (
     <Shared value={{ go, hushed, hush }}>
-      <div ref={hostRef} className="relative overflow-x-clip bg-white" style={{ ["--u" as string]: UNIT }}>
+      <div ref={hostRef} className={`relative overflow-x-clip bg-white ${UNITS}`}>
         <MenuBar ref={menu} here={page === ABOUT ? ABOUT : undefined} hushed={hushed} onGo={go} />
         <div ref={boxRef} className="fixed top-0 left-0 h-dvh w-screen" inert={first === ABOUT} style={first === ABOUT ? { visibility: "hidden", opacity: 0 } : undefined}>
           {home && (
@@ -115,7 +115,8 @@ export default function Stage({ children }: { children: ReactNode }) {
             />
           )}
         </div>
-        <div className={page === path ? "" : "pointer-events-none opacity-0"} style={{ transition: `opacity ${FADES}ms ease-out` }}>
+        {/* On a phone About's text lies over the cube, also as it goes. */}
+        <div className={page === path ? "" : "pointer-events-none opacity-0 max-md:relative max-md:z-21"} style={{ transition: `opacity ${FADES}ms ease-out` }}>
           {children}
         </div>
       </div>

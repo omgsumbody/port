@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import PageLoader from "@/components/PageLoader";
 
 export const metadata: Metadata = {
-  title: "Home · cube test bench",
+  title: "Harsha Peddinti",
   robots: { index: false, follow: false },
 };
 

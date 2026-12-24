@@ -3,6 +3,8 @@
  * study is one click further on; the others go straight to their page, if they have one yet.
  */
 
+import type { Story } from "@/components/stories/types";
+
 export type Film = {
   src: string;
   still: string; // its first picture, shown until it runs
@@ -14,13 +16,24 @@ export type Film = {
     story: string;
   };
 };
-export type Work = { name: string; href?: string; film?: Film };
+export type Work = {
+  name: string;
+  href?: string;
+  film?: Film;
+  /** On a phone it opens as this instead, if it has one. */
+  story?: () => Promise<Story>;
+};
 
 export const WORK: Work[] = [
   { name: "Review Settings", href: "/review-settings" },
   {
     name: "Maven",
     href: "/mesh-ai",
+    story: async () => {
+      const [{ MAVEN_STORY }, { loadStoryFonts }] = await Promise.all([import("@/components/maven/stories/mavenStory"), import("@/components/maven/stories/MavenStoryScene")]);
+      loadStoryFonts();
+      return MAVEN_STORY;
+    },
     film: {
       // Rendered from src/components/maven/card-video by scripts/render-video.mjs. Hosted on Cloudinary, the same file as public/maven/maven-card-v2.mp4.
       src: "https://res.cloudinary.com/des7zr831/video/upload/v1798097677/maven-card-v2_gbmb4k.mp4",

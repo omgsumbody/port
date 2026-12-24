@@ -1,10 +1,13 @@
 /*
  * About is one column in one size of text, and the cube stands in it. An em is the size of that text wherever you look, and
- * every gap is a number of its lines. --wide, --word, --head and --push come from measures.ts.
+ * every gap is a number of its lines. --wide, --push and how big and how far down the word is come from measures.ts.
  */
 
 .page {
   --line: 1.6em;
+  --word: var(--word-beside);
+  --head: var(--head-beside);
+  --stand: calc(50vw - var(--wide) / 2 - var(--push)); /* where the word begins */
   --foot: calc(var(--head) + var(--word)); /* the word's */
   --cover: 9.48em; /* a big cover, which is as tall as the word */
   --small: 1.57em; /* and a small one, and the logos */
@@ -226,7 +229,7 @@ html:has(.page) {
 .grip {
   position: fixed;
   top: var(--head);
-  left: calc(50vw - var(--wide) / 2 - var(--push));
+  left: var(--stand);
   z-index: 20;
   width: var(--word);
   height: var(--word);
@@ -235,4 +238,92 @@ html:has(.page) {
 }
 .grip:active {
   cursor: grabbing;
+}
+
+/*
+ * ─── On a phone ───
+ *
+ * The word is as wide as the screen and stands still. Every part is a white sheet with soft ends that comes up over it, and
+ * lines break wherever they have to.
+ */
+@media (width < 48rem) {
+  .page {
+    --word: var(--word-behind);
+    --head: var(--head-behind);
+    --stand: calc(50vw - var(--word) / 2);
+    --soft: 2.5em;
+
+    padding-top: var(--foot);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .part {
+    display: flex;
+    position: relative;
+    z-index: 21; /* over the cube (flow.ts) */
+    flex-direction: column;
+    width: auto;
+    margin: 0 0 32em; /* the gap */
+    padding: var(--soft) calc(50vw - var(--word) / 2);
+    background: linear-gradient(rgb(255 255 255 / 0), #fff var(--soft), #fff calc(100% - var(--soft)), rgb(255 255 255 / 0));
+  }
+  .part.last {
+    margin-bottom: 0;
+  }
+  .part > p {
+    text-wrap: pretty; /* no single word on the last line */
+  }
+  .part > .who {
+    order: -1; /* right under the word */
+    margin: 0 0 var(--line);
+  }
+  .part > .who + * {
+    margin-top: var(--line);
+  }
+  .line {
+    display: inline;
+    white-space: normal;
+  }
+  .before,
+  .after {
+    display: inline;
+  }
+  .moves {
+    transform: none;
+    animation: none;
+  }
+  .stays,
+  .moves {
+    will-change: auto;
+  }
+
+  /* The company, and under it what was done there and when. */
+  .job {
+    align-items: flex-end;
+    height: auto;
+    padding-bottom: calc(var(--line) * 0.6);
+  }
+  .job .logo {
+    align-self: flex-start;
+    margin-top: 0.15em;
+  }
+  .job span,
+  .job time {
+    min-width: 0; /* a long company may reach over the years, which are a line further down */
+    white-space: nowrap;
+  }
+  .job .role {
+    display: block;
+  }
+  .lately {
+    line-height: var(--line);
+  }
+  .lately li {
+    padding-block: calc(var(--line) / 2);
+  }
+
+  .top {
+    z-index: 22; /* over the sheets */
+    height: calc(var(--head) - 0.1em);
+    background: linear-gradient(#fff 77%, rgb(255 255 255 / 0));
+  }
 }

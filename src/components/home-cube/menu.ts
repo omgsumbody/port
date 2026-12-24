@@ -4,7 +4,8 @@ import type { Pills } from "./pills";
 /*
  * The menu's items and what they turn into. The home page and About share one menu, which stays where it is as one gives way
  * to the other, and also as About scrolls. All places are those on its canvas. At home the cube hits them, and they go back by
- * themselves; on About they do it for the pointer, and the one for the page we are on stays changed.
+ * themselves; on About they do it for the pointer, and the one for the page we are on stays changed. On a phone some of them
+ * are behind a burger, and only come out changed.
  */
 
 export type Box = { left: number; top: number; width: number; height: number };
@@ -16,7 +17,7 @@ const STAYS = TONES[1]; // and for the page we are on, which is silver foil with
 const NOWHERE = { x: -1e5, y: -1e5, half: 1, turn: [0, 0, 0, 1] } as const; // the cube, when there is none to mirror
 
 /** `items` are what the menu's items stand on, each followed by its label; `colours` those of the pills that some of them always have. */
-export function createMenu(canvas: HTMLCanvasElement, items: HTMLElement[], colours: (string | undefined)[]) {
+export function createMenu(canvas: HTMLCanvasElement, items: HTMLElement[], colours: (string | undefined)[], burger: HTMLElement) {
   let pills: Pills | null = null;
   let loading: Promise<void> | null = null;
   let boxes: Box[] = [];
@@ -28,14 +29,13 @@ export function createMenu(canvas: HTMLCanvasElement, items: HTMLElement[], colo
   let raf = 0;
   let last = 0;
 
-  const measure = () => {
-    const from = canvas.getBoundingClientRect();
-    boxes = items.map((el) => {
-      const b = el.getBoundingClientRect();
-      return { left: b.left - from.left, top: b.top - from.top, width: b.width, height: b.height };
-    });
-    return boxes;
+  /** Where something is in the menu. That goes by what the canvas stands in, because the canvas itself moves to where the pills are. */
+  const boxOf = (el: HTMLElement): Box => {
+    const from = canvas.parentElement!.getBoundingClientRect();
+    const b = el.getBoundingClientRect();
+    return { left: b.left - from.left, top: b.top - from.top, width: b.width, height: b.height };
   };
+  const measure = () => (boxes = items.map(boxOf));
   const release = (i: number) => {
     until.delete(i);
     delete items[i].dataset.hit;
@@ -83,6 +83,8 @@ export function createMenu(canvas: HTMLCanvasElement, items: HTMLElement[], colo
 
   return {
     measure,
+    /** Null where there is none. */
+    burger: () => (burger.offsetWidth ? boxOf(burger) : null),
     get boxes() {
       return boxes;
     },

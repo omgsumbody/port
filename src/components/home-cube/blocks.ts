@@ -1,5 +1,6 @@
 import { createKit, parts } from "./material";
 import { APART, EARS, STAR, SWITCH, ballAt, createRoll } from "./roll";
+import { onPhone } from "./units";
 
 /*
  * What the three case study blocks show: one soft cream floor that runs on behind all of them, the sign of a project
@@ -23,6 +24,7 @@ const VIEW = 66; // how far up the middle of the picture is
 const UP = [0.913545, 0.406737]; // it is seen from a little above: how much of a height shows there, and of a depth
 const BIG = 40; // the ball's radius
 const REACH = 420; // no trace of the ball is left in a block whose middle is that far off
+const FINEST = 2; // on a phone: more pixels than that to a CSS pixel nobody sees on something so soft, and they slow a swipe down
 
 const THINGS = [
   // The switch: a pill with a hole that the ball just fits in.
@@ -282,7 +284,7 @@ export function createBlocks(canvas: HTMLCanvasElement) {
     skip: () => roll.skip(),
     /** Put the canvas behind the names, on whole screen pixels. The boxes are the blocks', on the stage, and `round` their corners. */
     resize(at: Box[], round: number) {
-      const pixels = window.devicePixelRatio || 1;
+      const pixels = Math.min(window.devicePixelRatio || 1, onPhone() ? FINEST : Infinity);
       const left = Math.floor(Math.min(...at.map((b) => b.left)) * pixels) / pixels;
       const top = Math.floor(Math.min(...at.map((b) => b.top)) * pixels) / pixels;
       const width = Math.ceil((Math.max(...at.map((b) => b.left + b.width)) - left) * pixels);

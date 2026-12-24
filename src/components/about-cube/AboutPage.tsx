@@ -1,13 +1,13 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { TEXT, textSize, u } from "@/components/home-cube/units";
+import { onPhone, TEXT, textSize } from "@/components/home-cube/units";
 import { isBooted } from "@/lib/boot";
 import s from "./about.module.css";
 import { JOBS, LATELY, PORTRAIT } from "./content";
 import { flow } from "./flow";
 import Finale from "./Finale";
-import { HEAD, PUSH, WIDE, WORD } from "./measures";
+import { BEHIND, HEAD, PUSH, WIDE, WORD } from "./measures";
 import { HOME, useStage } from "./Stage";
 import { play, type ToyName } from "./toys";
 
@@ -15,13 +15,17 @@ import { play, type ToyName } from "./toys";
  * About: one column of text, and the cube stands in it and says what is beside it: CREATE for how it began, DELIVER for the
  * work, INSPIRE for what goes on lately. What comes up below the cube makes room for it. After the last of them it closes and
  * goes to the middle (Finale.tsx).
+ *
+ * On a phone the word is as wide as the screen, and the text comes up over it.
  */
 
 const MEASURES: CSSProperties = {
   fontSize: TEXT,
   ["--wide" as string]: `${WIDE}em`,
-  ["--word" as string]: `${WORD}em`,
-  ["--head" as string]: `${HEAD}em`,
+  ["--word-beside" as string]: `${WORD}em`,
+  ["--head-beside" as string]: `${HEAD}em`,
+  ["--word-behind" as string]: `${BEHIND.word}em`,
+  ["--head-behind" as string]: `${BEHIND.head}em`,
   ["--push" as string]: `${PUSH}em`,
 };
 const STAND_IN = "pointer-events-none in-data-drawn:invisible";
@@ -88,13 +92,13 @@ export default function AboutPage() {
       const steps = Math.round(PUSH * em * pixels);
       page.style.setProperty("--over", `${steps / pixels}px`);
       page.style.setProperty("--path", path(steps));
-      // A big cover stands at the right end of the three lines.
+      // A big cover stands at the right end of the three lines, on a phone above them.
       for (const cover of page.querySelectorAll<HTMLElement>(`.${s.row} .${s.cover}`)) {
         const here = cover.getBoundingClientRect();
         const all = cover.closest("ul")!.getBoundingClientRect();
         const big = (cover.firstElementChild as HTMLElement).offsetWidth;
         cover.style.setProperty("--dx", `${all.right - big - here.left}px`);
-        cover.style.setProperty("--dy", `${all.top + (all.height - big) / 2 - here.top}px`);
+        cover.style.setProperty("--dy", `${all.top + (onPhone() ? -1.04 * big : (all.height - big) / 2) - here.top}px`);
       }
       flow.kick();
     };
@@ -162,13 +166,12 @@ export default function AboutPage() {
         onClick={(e) => go(e, HOME)}
         aria-label="Harsha Peddinti, home"
         inert={hushed}
-        className={`fixed z-20 block rounded-[.25em] outline-offset-4 outline-[#1b2330] transition-[scale,rotate,opacity] duration-250 ease-[cubic-bezier(.3,1.7,.5,1)] hover:scale-112 hover:-rotate-8 focus-visible:outline-2 motion-reduce:transition-none ${hushed ? "opacity-0" : ""}`}
-        style={{ left: u(105), top: u(32) }}
+        className={`fixed top-[calc(var(--u)*32)] left-[calc(var(--u)*105)] z-20 block rounded-[.25em] outline-offset-4 outline-[#1b2330] transition-[scale,rotate,opacity] duration-250 ease-[cubic-bezier(.3,1.7,.5,1)] hover:scale-112 hover:-rotate-8 focus-visible:outline-2 motion-reduce:transition-none max-md:top-[calc(var(--u)*23)] max-md:left-[calc(var(--u)*17)] max-md:z-30 max-md:p-[calc(var(--u)*20)] ${hushed ? "opacity-0" : ""}`}
       >
-        <img src="/logo.svg" alt="" width={110} height={125} className="w-auto max-w-none" style={{ height: u(69) }} />
+        <img src="/logo.svg" alt="" width={110} height={125} className="h-[calc(var(--u)*69)] w-auto max-w-none max-md:h-[calc(var(--u)*47)]" />
       </a>
       {/* The logo stands in for the cube until that is there: where its word will be, and at the end in the middle. */}
-      <div className={`absolute top-0 bottom-[100dvh] ${STAND_IN}`} style={{ left: "calc(50vw - var(--wide) / 2 - var(--push))", width: "calc(var(--word) * .985)" }}>
+      <div className={`absolute top-0 bottom-[100dvh] ${STAND_IN}`} style={{ left: "var(--stand)", width: "calc(var(--word) * .985)" }}>
         <img src="/logo.svg" alt="" className="sticky mx-auto w-auto max-w-none" style={{ top: "calc(var(--head) + var(--word) * .03)", height: "calc(var(--word) * .94)" }} />
       </div>
       <div ref={gripRef} className={s.grip} />
@@ -255,7 +258,7 @@ export default function AboutPage() {
               <img src={logo} alt="" width={200} height={200} className={s.logo} />
               <span>
                 <b>{company}</b> {note && `(${note}) `}
-                {role}
+                <span className={s.role}>{role}</span>
               </span>
               <time className="tabular-nums">{years}</time>
             </li>
@@ -271,11 +274,11 @@ export default function AboutPage() {
         </p>
       </section>
 
-      <section aria-label="Lately" data-turns className={s.part}>
+      <section aria-label="Lately" data-turns className={`${s.part} ${s.last}`}>
         <ul className={`${s.lately} ${s.moves}`}>
           {LATELY.map(({ doing, what, more, cover }) => (
             <li key={doing}>
-              <span className={s.row}>
+              <span className={s.row} onClick={() => {} /* or an iPhone doesn't take a tap for pointing at it */}>
                 {doing}{" "}
                 <span aria-hidden className={s.cover}>
                   <span style={{ background: cover }} />
