@@ -1,14 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { MENU } from "@/components/home-cube/MenuBar";
 import { flow } from "./flow";
-import { HOME, useGo } from "./Stage";
+import { useStage } from "./Stage";
 
 /*
  * The end of About. The cube has closed in the middle, and in it blinks a play button. Whoever presses that looks at the
  * logo in its opposite colours for half a minute, held in place by one word after the other, and then at a grey one, which
- * their eyes colour in. Leaving the end of the page starts it all over.
+ * their eyes colour in. Meanwhile there is nothing else to be seen. Leaving the end of the page starts it all over.
  */
 
 const WORDS =
@@ -18,7 +17,7 @@ const GLOWS = 6500; // and for the grey cube, before anything is said about it
 
 type State = "idle" | "stare" | "grey" | "end";
 
-const LINK = "underline-offset-6 outline-offset-4 outline-[#1b2330] hover:underline focus-visible:outline-2";
+const K = "min(100vw / 1440, 100dvh / 684)";
 const k = (n: number) => `calc(var(--k) * ${n})`;
 /** Something of the logo's size, in the middle, where the cube has come to rest (flow.ts). */
 const THERE = "absolute top-[46%] left-1/2 h-[46dvh] -translate-x-1/2 -translate-y-1/2";
@@ -28,7 +27,7 @@ export default function Finale({ on }: { on: boolean }) {
   const [word, setWord] = useState("");
   const timer = useRef(0);
   const signRef = useRef<SVGSVGElement>(null);
-  const go = useGo();
+  const { hush } = useStage();
   const watching = state === "stare" || state === "grey";
   if (!on && state !== "idle") {
     setState("idle");
@@ -37,6 +36,10 @@ export default function Finale({ on }: { on: boolean }) {
 
   useEffect(() => () => window.clearTimeout(timer.current), [on]);
   useEffect(() => flow.veil(state !== "idle"), [state]);
+  useEffect(() => {
+    hush(watching);
+    return () => hush(false);
+  }, [hush, watching]);
 
   const play = () => {
     if (!on || watching) return;
@@ -72,7 +75,8 @@ export default function Finale({ on }: { on: boolean }) {
     <section
       aria-label="One more thing"
       // It lies over the whole page, so only what is in it takes clicks.
-      className={`pointer-events-none fixed top-0 left-0 z-25 h-dvh w-screen text-center font-sans text-[#1b2330] transition-opacity duration-250 ease-out ${on ? "" : "opacity-0"}`}
+      className={`pointer-events-none fixed top-0 left-0 z-25 h-dvh w-screen text-center transition-opacity duration-250 ease-out ${on ? "" : "opacity-0"}`}
+      style={{ ["--k" as string]: K }}
       // Whoever gets here with the keyboard has to see it.
       onFocus={() => on || window.scrollTo(0, document.documentElement.scrollHeight)}
     >
@@ -86,18 +90,18 @@ export default function Finale({ on }: { on: boolean }) {
           transition: state === "stare" ? "clip-path .5s cubic-bezier(.4, 0, .2, 1)" : "none",
         }}
       />
-      <b
+      <strong
         aria-hidden
         className="pointer-events-none absolute inset-x-0 top-[46%] -translate-y-1/2 leading-[1.4] tracking-[-.01em] text-white"
         style={{ fontSize: k(26), textShadow: "0 0 8px #003a6b" }}
       >
         {word || (state !== "idle" && <i className={`inline-block size-[9px] rounded-full ${state === "stare" ? "bg-white" : "bg-[#1b2330]"}`} />)}
-      </b>
+      </strong>
       <button
         type="button"
         aria-label="Play, about half a minute"
         onClick={play}
-        className={`group ${THERE} ${on ? "pointer-events-auto" : ""} grid w-[40dvh] cursor-pointer place-items-center rounded-full outline-offset-4 outline-[#1b2330] focus-visible:outline-2`}
+        className={`group ${THERE} ${on ? "pointer-events-auto" : ""} grid w-[40dvh] cursor-pointer place-items-center rounded-full text-[#1b2330] outline-offset-4 outline-current ${watching ? "outline-none" : "focus-visible:outline-2"}`}
       >
         <svg
           ref={signRef}
@@ -113,31 +117,16 @@ export default function Finale({ on }: { on: boolean }) {
           <path d="M5 5L36 23L5 41Z" />
         </svg>
       </button>
-      <p className={`absolute inset-x-0 top-[76%] font-medium tracking-[-.02em] transition-opacity duration-400 ${state === "idle" ? "" : "opacity-0"}`} style={{ fontSize: k(30) }}>
-        Got half a minute? Look into the cube.
+      <p className={`absolute inset-x-0 top-[76%] transition-opacity duration-400 ${state === "idle" ? "" : "opacity-0"}`}>
+        Got half a minute? <b>Look into the cube.</b>
       </p>
-      <p
-        role="status"
-        className={`absolute inset-x-0 top-[76%] font-medium tracking-[-.02em] transition-opacity duration-400 ${state === "end" ? "" : "opacity-0"}`}
-        style={{ fontSize: k(30) }}
-      >
-        {state === "end" && "That cube is grey. The colour was you."}
+      <p role="status" className={`absolute inset-x-0 top-[76%] transition-opacity duration-400 ${state === "end" ? "" : "opacity-0"}`}>
+        {state === "end" && (
+          <>
+            That cube is grey. <b>The colour was you.</b>
+          </>
+        )}
       </p>
-      <nav
-        aria-label="More"
-        inert={watching}
-        className={`absolute top-[87%] left-1/2 flex -translate-x-1/2 transition-opacity duration-400 ${on ? "pointer-events-auto" : ""} ${watching ? "opacity-0" : ""}`}
-        style={{ gap: k(44), fontSize: k(20) }}
-      >
-        <a href={HOME} onClick={(e) => go(e, HOME)} className={LINK}>
-          Work
-        </a>
-        {MENU.filter(({ away }) => away).map(({ label, href }) => (
-          <a key={label} href={href} target="_blank" rel="noopener noreferrer" className={LINK}>
-            {label}
-          </a>
-        ))}
-      </nav>
     </section>
   );
 }

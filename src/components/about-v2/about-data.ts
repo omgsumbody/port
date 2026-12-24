@@ -9,7 +9,7 @@ export const EXPERIENCE = [
   { company: "Lincode Labs", role: "Frontend Dev", years: "2017 – 2018", logo: "/about-cube/logos/lincodelabs.webp" },
 ];
 
-// What goes on lately, in the same table. The last row, this site's own, fills itself in.
+// What goes on lately, in the same table.
 export const LATELY: { what: string; which: string; when: string; picture?: string }[] = [
   { what: "Last song", which: "[song], [artist]", when: "[12 min ago]" },
   { what: "Overwatch", which: "[map or hero]", when: "[last night]" },

@@ -3,8 +3,8 @@ import type { Pills } from "./pills";
 
 /*
  * The menu's items and what they turn into. The home page and About share one menu, which stays where it is as one gives way
- * to the other. At home the cube hits them, and they go back by themselves; on About they do it for the pointer, and the one
- * for the page we are on stays changed.
+ * to the other, and also as About scrolls. All places are those on its canvas. At home the cube hits them, and they go back by
+ * themselves; on About they do it for the pointer, and the one for the page we are on stays changed.
  */
 
 export type Box = { left: number; top: number; width: number; height: number };
@@ -29,9 +29,10 @@ export function createMenu(canvas: HTMLCanvasElement, items: HTMLElement[], colo
   let last = 0;
 
   const measure = () => {
+    const from = canvas.getBoundingClientRect();
     boxes = items.map((el) => {
       const b = el.getBoundingClientRect();
-      return { left: b.left + window.scrollX, top: b.top + window.scrollY, width: b.width, height: b.height };
+      return { left: b.left - from.left, top: b.top - from.top, width: b.width, height: b.height };
     });
     return boxes;
   };
@@ -106,8 +107,6 @@ export function createMenu(canvas: HTMLCanvasElement, items: HTMLElement[], colo
     /** For so many seconds an item is changed, from a hit there; `as` says into what, instead of the next material that the name isn't `wearing`. */
     change,
     release: (i: number) => until.has(i) && release(i),
-    /** It comes into view all of a sudden, so it does that gently. */
-    appear: () => canvas.parentElement!.animate({ opacity: [0, 0, 1] }, { duration: 600, easing: "ease-out" }),
     /** How many times its own size it is, and how far it stands out past its box then, in CSS pixels. */
     grown: (i: number) => pills?.grown(i, clock) ?? { size: 1, swell: 0 },
     /** From now on whoever calls this moves it, or it does that by itself again. */

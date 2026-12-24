@@ -1,8 +1,6 @@
-import type { ReactNode } from "react";
-import Ago from "./Ago";
 import { EXPERIENCE, LATELY } from "./about-data";
 
-type Row = { what: string; note?: string; which: string; when: ReactNode; picture?: string; logo?: boolean };
+type Row = { what: string; note?: string; which: string; when: string; picture?: string };
 
 function Table({ id, title, rows }: { id: string; title: string; rows: Row[] }) {
   return (
@@ -11,10 +9,10 @@ function Table({ id, title, rows }: { id: string; title: string; rows: Row[] }) 
         {title}
       </h2>
       <ul className="mt-[1.5em] border-t border-[#E0DDD6] leading-[1.35]">
-        {rows.map(({ what, note, which, when, picture, logo }) => (
+        {rows.map(({ what, note, which, when, picture }) => (
           <li key={what} className="grid grid-cols-[3em_1.12fr_1fr_6em] items-center gap-x-[1.125em] border-b border-[#E0DDD6] py-[1.1875em]">
             {picture ? (
-              <img src={picture} alt="" width={48} height={48} className={`size-[3em] rounded-[.625em] ${logo ? "bg-[#f4f1ea] object-contain p-[.45em]" : "object-cover"}`} />
+              <img src={picture} alt="" width={48} height={48} className="size-[3em] rounded-[.625em] object-cover" />
             ) : (
               <span aria-hidden className="size-[3em] rounded-[.625em] bg-[#f4f1ea]" />
             )}
@@ -41,8 +39,6 @@ export function AboutExperience() {
   );
 }
 
-/** `change` is the last one made to this site. */
-export function AboutLately({ change }: { change?: { what: string; when: string } }) {
-  const site: Row[] = change ? [{ what: "This site", which: change.what, when: <Ago date={change.when} />, picture: "/logo.svg", logo: true }] : [];
-  return <Table id="lately-title" title="Lately" rows={[...LATELY, ...site]} />;
+export function AboutLately() {
+  return <Table id="lately-title" title="Lately" rows={LATELY} />;
 }

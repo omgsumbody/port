@@ -26,15 +26,38 @@ export function inTurn<T>(work: () => Promise<T>) {
   return done;
 }
 
+const SIGNS = ["pointermove", "pointerdown", "wheel", "keydown", "scroll"];
+/** Calls back whenever the visitor does something. Returns what ends that. */
+function onTouch(touched: () => void) {
+  for (const sign of SIGNS) window.addEventListener(sign, touched, { passive: true });
+  return () => {
+    for (const sign of SIGNS) window.removeEventListener(sign, touched);
+  };
+}
+
 /** When nothing moves and nobody has touched anything for so many milliseconds. */
 export async function quiet(ms: number) {
   let last = performance.now();
-  const touched = () => (last = performance.now());
-  const signs = ["pointermove", "pointerdown", "wheel", "keydown", "scroll"];
-  for (const sign of signs) window.addEventListener(sign, touched, { passive: true });
+  const end = onTouch(() => (last = performance.now()));
   for (let left = ms; left > 0 || moving.size; left = ms - (performance.now() - last)) {
     await new Promise((go) => setTimeout(go, Math.max(left, 50)));
     await calm();
   }
-  for (const sign of signs) window.removeEventListener(sign, touched);
+  end();
+}
+
+/** From now on whoever touches something counts as moving, and for so many milliseconds after that. Returns what ends that. */
+export function heed(ms: number) {
+  let timer = 0;
+  const rest = () => busy("the visitor", false);
+  const end = onTouch(() => {
+    window.clearTimeout(timer);
+    timer = window.setTimeout(rest, ms);
+    busy("the visitor", true);
+  });
+  return () => {
+    end();
+    window.clearTimeout(timer);
+    rest();
+  };
 }

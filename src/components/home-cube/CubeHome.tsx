@@ -80,7 +80,7 @@ export default function CubeHome({ menu, onReady, onLoaded, asleep }: Props) {
   const blocksRef = useRef<HTMLCanvasElement>(null);
   const pointAt = useRef<(i: number) => void>(() => {});
   const popups = useRef<(Opens | null)[]>([]);
-  const page = useRef<Page>({ stop: () => {}, lift: () => null, go: () => {}, shown: Promise.resolve() });
+  const page = useRef<Page>({ stop: () => {}, lift: () => null, go: () => {}, loaded: Promise.resolve() });
   const started = useRef({ asleep, onReady, onLoaded }); // as it was when the page came up
   const router = useRouter();
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -183,8 +183,9 @@ export default function CubeHome({ menu, onReady, onLoaded, asleep }: Props) {
     let gone = false;
     let unsubscribe = () => {};
     let stopped = asleep; // a block is open, or we are on About
-    let wake = () => {};
-    page.current.shown = asleep ? new Promise((resolve) => (wake = resolve)) : Promise.resolve();
+    // Under the page loader everything loads at once. Behind About it has to be done bit by bit, or it would be noticed.
+    let loaded = () => {};
+    page.current.loaded = asleep ? new Promise((resolve) => (loaded = resolve)) : Promise.resolve();
     let own = !asleep; // it shows its cube itself
     const cubeBox = canvas.parentElement!;
     if (asleep) cubeBox.style.visibility = "hidden";
@@ -249,11 +250,10 @@ export default function CubeHome({ menu, onReady, onLoaded, asleep }: Props) {
     const run = () => {
       stopped = false;
       pace = 0;
-      wake();
       setOff();
     };
     page.current = {
-      shown: page.current.shown,
+      loaded: page.current.loaded,
       stop() {
         if (stopped) return;
         rest();
@@ -321,24 +321,26 @@ export default function CubeHome({ menu, onReady, onLoaded, asleep }: Props) {
     };
 
     // three.js loads after the page has painted; the menu's widths need its font.
-    Promise.all([import("./cube"), document.fonts.ready]).then(([{ createCube }]) => {
+    Promise.all([import("./cube"), document.fonts.ready]).then(async ([{ createCube }]) => {
       if (gone) return;
-      const room = measure();
-      try {
-        cube = createCube(canvas);
-      } catch {
+      const made = await createCube(canvas).catch(() => null);
+      if (gone) return made?.dispose();
+      if (!made) {
         setFlat(true);
         setHeroReady(true);
         onReady(home);
         onLoaded();
         return;
       }
+      cube = made;
+      const room = measure();
       // It sets off for the far end of the name, so the first hit comes within a few seconds in any window.
       const x = room.width - START.x * room.unit;
       const y = START.y * room.unit;
       const angle = Math.atan2(nameBox.top + nameBox.height * 0.24 - y, nameBox.left + nameBox.width * 0.985 - x);
       motion = createMotion(room, { x, y, angle }, onHit);
       cube.resize(room.half);
+      cube.draw(x, y, motion.turn); // even if nobody is here yet, because the first time takes longest
       draw();
       setHeroReady(true);
       resized.observe(stage);
@@ -397,7 +399,8 @@ export default function CubeHome({ menu, onReady, onLoaded, asleep }: Props) {
         .catch(() => {
           debris?.dispose();
           debris = null;
-        });
+        })
+        .then(loaded);
       if (still) return;
 
       window.addEventListener("pointermove", onMove, { passive: true });

@@ -38,8 +38,8 @@ export type Page = {
   lift: (place: number, ball: HTMLCanvasElement, block: HTMLCanvasElement) => { x: number; y: number; r: number } | null;
   /** The ball is back, and everything goes on. */
   go: () => void;
-  /** When somebody gets to see it. */
-  shown: Promise<void>;
+  /** When whatever comes before a rehearsal has loaded. */
+  loaded: Promise<void>;
 };
 export type Opens = { open: () => void; load: () => void; /** At once, as the page behind goes. */ shut: () => void };
 
@@ -112,8 +112,8 @@ export default function Popup({ ref, name, film, href, place, page, onLeave }: P
 
   useImperativeHandle(ref, () => ({ open, load, shut: done }));
 
-  // The first time a browser draws something like this it has to get ready for it, which can take it a quarter of a second.
-  // So it opens once as soon as its pictures are there, usually under the page loader, far too faint to be seen.
+  // The first time a browser draws something like this it has to get ready for it, which can take it a third of a second.
+  // So it opens once as soon as its pictures are there, usually under the page loader or behind About, far too faint to be seen.
   useEffect(() => {
     const dialog = dialogRef.current!;
     if (!dialog.showPopover) return;
@@ -124,6 +124,7 @@ export default function Popup({ ref, name, film, href, place, page, onLeave }: P
       dialog.popover = "manual";
       dialog.inert = true;
       dialog.style.opacity = "0.01";
+      dialog.style.visibility = "visible"; // behind About the page around it isn't
       dialog.showPopover();
       dialog.getBoundingClientRect();
       dialog.dataset.state = "open";
@@ -134,7 +135,7 @@ export default function Popup({ ref, name, film, href, place, page, onLeave }: P
       dialog.hidePopover();
       dialog.popover = null;
       dialog.inert = false;
-      dialog.style.opacity = "";
+      dialog.style.opacity = dialog.style.visibility = "";
       for (const canvas of canvases) canvas.width = 1; // which empties it
     };
     const pictures = [film.still, "/home-cube/blocks.webp"].map((src) => {
@@ -143,7 +144,7 @@ export default function Popup({ ref, name, film, href, place, page, onLeave }: P
       return picture.decode();
     });
     Promise.all(pictures)
-      .then(() => page.current.shown)
+      .then(() => page.current.loaded)
       .then(calm)
       .then(() => {
         if (!gone && !dialog.open) rehearsal.current = rehearse();

@@ -1,12 +1,13 @@
 "use client";
 
-import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import CubeHome from "@/components/home-cube/CubeHome";
 import MenuBar from "@/components/home-cube/MenuBar";
-import { calm, inTurn, quiet } from "@/components/home-cube/calm";
+import { calm, heed, inTurn, quiet } from "@/components/home-cube/calm";
 import type { Menu } from "@/components/home-cube/menu";
 import { UNIT } from "@/components/home-cube/units";
+import { JOBS, PORTRAIT } from "./content";
 import { flow } from "./flow";
 
 /*
@@ -20,9 +21,15 @@ export const ABOUT = "/about";
 const FADES = 200; // milliseconds for About's text to go
 const FOIL = 0; // what the item of the page we are on is made of (home-cube/skin.ts)
 
-const Go = createContext<(e: MouseEvent, to: string) => void>(() => {});
-/** What a link from one of the two pages to the other does when it is clicked. */
-export const useGo = () => useContext(Go);
+type Shared = {
+  /** What a link from one of the two pages to the other does when it is clicked. */
+  go: (e: MouseEvent, to: string) => void;
+  /** Whether the menu and the logo are out of sight, because something on the page wants all eyes. */
+  hushed: boolean;
+  hush: (on: boolean) => void;
+};
+const Shared = createContext<Shared>({ go: () => {}, hushed: false, hush: () => {} });
+export const useStage = () => useContext(Shared);
 
 export default function Stage({ children }: { children: ReactNode }) {
   const path = usePathname();
@@ -30,12 +37,13 @@ export default function Stage({ children }: { children: ReactNode }) {
   const [first] = useState(path);
   const [page, setPage] = useState(path); // the one we are on, or on our way to
   const [home, setHome] = useState(path === HOME); // whether the home page is there
+  const [hushed, hush] = useState(false);
 
   const hostRef = useRef<HTMLDivElement>(null);
   const boxRef = useRef<HTMLDivElement>(null);
   const menu = useRef<Menu>(null);
   const leaving = useRef(0);
-  const scrolled = useRef(false); // About was, so the menu is out of sight
+  const pictures = useRef<HTMLImageElement[]>([]); // About's. As long as they are kept, the browser has them at hand
 
   useEffect(() => flow.mount(hostRef.current!, boxRef.current!, first === ABOUT), [first]);
 
@@ -46,7 +54,6 @@ export default function Stage({ children }: { children: ReactNode }) {
     setPage(to);
     flow.go(to === ABOUT);
     if (to === path) return; // it was only about to go
-    scrolled.current = window.scrollY > 0;
     if (to === HOME) leaving.current = window.setTimeout(() => router.push(to), FADES);
     else router.push(to);
   };
@@ -56,15 +63,9 @@ export default function Stage({ children }: { children: ReactNode }) {
     setPage(path);
     flow.go(path === ABOUT);
   }, [path]);
-  useEffect(() => {
-    const onBack = () => (scrolled.current = window.scrollY > 0);
-    window.addEventListener("popstate", onBack);
-    return () => window.removeEventListener("popstate", onBack);
-  }, []);
-  useLayoutEffect(() => {
-    if (scrolled.current && path === HOME) menu.current?.appear();
-    scrolled.current = false;
-  }, [path]);
+
+  // On About things only load while the visitor does nothing. Otherwise it would be seen in the text as that goes by.
+  useEffect(() => (page === ABOUT ? heed(700) : undefined), [page]);
 
   // The item for About stays changed as long as we are there.
   useEffect(() => {
@@ -75,7 +76,7 @@ export default function Stage({ children }: { children: ReactNode }) {
       if (!gone) bar.change(0, Infinity, undefined, { as: FOIL });
     };
     if (bar.pills || window.matchMedia("(prefers-reduced-motion: reduce)").matches) change();
-    else flow.opened.then(() => quiet(150)).then(() => inTurn(bar.load)).then(change); // before the portrait (AboutPage.tsx), which nobody sees get ready
+    else flow.opened.then(() => quiet(150)).then(() => inTurn(bar.load)).then(change);
     return () => {
       gone = true;
       bar.release(0);
@@ -87,7 +88,7 @@ export default function Stage({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (home) return;
     let gone = false;
-    const ready = page === HOME ? calm() : flow.opened.then(() => inTurn(() => quiet(1500)));
+    const ready = page === HOME ? calm() : flow.opened.then(() => quiet(1500)).then(() => inTurn(calm));
     ready.then(() => {
       if (!gone) setHome(true);
     });
@@ -97,9 +98,9 @@ export default function Stage({ children }: { children: ReactNode }) {
   }, [home, page]);
 
   return (
-    <Go value={go}>
+    <Shared value={{ go, hushed, hush }}>
       <div ref={hostRef} className="relative overflow-x-clip bg-white" style={{ ["--u" as string]: UNIT }}>
-        <MenuBar ref={menu} here={page === ABOUT ? ABOUT : undefined} onGo={go} />
+        <MenuBar ref={menu} here={page === ABOUT ? ABOUT : undefined} hushed={hushed} onGo={go} />
         <div ref={boxRef} className="fixed top-0 left-0 h-dvh w-screen" inert={first === ABOUT} style={first === ABOUT ? { visibility: "hidden", opacity: 0 } : undefined}>
           {home && (
             <CubeHome
@@ -108,6 +109,7 @@ export default function Stage({ children }: { children: ReactNode }) {
               onReady={flow.home}
               onLoaded={() => {
                 router.prefetch(ABOUT);
+                pictures.current = [PORTRAIT, ...JOBS.map(({ logo }) => logo)].map((src) => Object.assign(new Image(), { src }));
                 return flow.prepare();
               }}
             />
@@ -117,6 +119,6 @@ export default function Stage({ children }: { children: ReactNode }) {
           {children}
         </div>
       </div>
-    </Go>
+    </Shared>
   );
 }

@@ -1,20 +1,21 @@
 import {
-  BackSide,
   BufferAttribute,
   BufferGeometry,
   Color,
+  CubeUVReflectionMapping,
+  DataTexture,
   DirectionalLight,
   HemisphereLight,
+  LinearFilter,
   Mesh,
   MeshPhysicalMaterial,
   NoToneMapping,
   OrthographicCamera,
-  PMREMGenerator,
   PointLight,
+  RGBFormat,
   Scene,
-  ShaderMaterial,
-  SphereGeometry,
   SRGBColorSpace,
+  UnsignedInt5999Type,
   WebGLRenderer,
 } from "three";
 import { sides, surface } from "./cube-shape";
@@ -161,43 +162,25 @@ vec3 shade(vec3 tones[3], float light, float deep) { return mix(mix(tones[1], to
 
 /**
  * What the gloss mirrors: a dim, warm room with one soft lamp up on the left and a faint glow on
- * the right. Everything in it fades out gradually, so no highlight ever has an edge. The plain
- * lights in createCube do the actual lighting.
+ * the right. The plain lights in createCube do the actual lighting. It comes as a file, already
+ * blurred the way three.js wants it (.claude/home-lab-tools/light.mjs): to do that here takes half
+ * a second, in which nothing on the page would move.
  */
-function studio(renderer: WebGLRenderer) {
-  const room = new Scene();
-  const walls = new Mesh(
-    new SphereGeometry(10, 48, 24),
-    new ShaderMaterial({
-      side: BackSide,
-      vertexShader: "varying vec3 vAt; void main() { vAt = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
-      fragmentShader: /* glsl */ `
-        varying vec3 vAt;
-        void main() {
-          vec3 at = normalize(vAt);
-          vec3 c = mix(vec3(0.34, 0.24, 0.16), vec3(0.36, 0.33, 0.31), smoothstep(-0.7, 0.2, at.y));
-          c = mix(c, vec3(0.58), smoothstep(0.1, 0.95, at.y));
-          float lamp = 1.0 - dot(at, normalize(vec3(-0.46, 0.70, 0.55)));
-          c += vec3(1.0, 0.985, 0.95) * (24.0 * exp(-lamp / 0.008) + 1.1 * exp(-lamp / 0.04));
-          float glow = 1.0 - dot(at, normalize(vec3(0.86, 0.12, 0.50)));
-          c += vec3(1.0, 0.95, 0.88) * 0.6 * exp(-glow / 0.06);
-          gl_FragColor = vec4(c, 1.0);
-        }`,
-    }),
-  );
-  room.add(walls);
-  const pmrem = new PMREMGenerator(renderer);
-  const target = pmrem.fromScene(room, 0.01);
-  pmrem.dispose();
-  walls.geometry.dispose();
-  walls.material.dispose();
-  return target;
+async function studio() {
+  const [width, height] = [336, 64]; // for the smallest room it knows, and of that the lower half is never looked at
+  const all = new Uint32Array(width * height);
+  all.set(new Uint32Array(await (await fetch("/home-cube/light.bin")).arrayBuffer()));
+  const light = new DataTexture(all, width, height, RGBFormat, UnsignedInt5999Type);
+  light.mapping = CubeUVReflectionMapping;
+  light.minFilter = light.magFilter = LinearFilter;
+  light.needsUpdate = true;
+  return light;
 }
 
-export type Cube = ReturnType<typeof createCube>;
+export type Cube = Awaited<ReturnType<typeof createCube>>;
 
-/** Throws where WebGL isn't available. */
-export function createCube(canvas: HTMLCanvasElement) {
+/** Fails where WebGL isn't available. */
+export async function createCube(canvas: HTMLCanvasElement) {
   // Asked for here and not by three.js, which reports an error of its own where there is none.
   const context = canvas.getContext("webgl2", { alpha: true, antialias: true, powerPreference: "high-performance" });
   if (!context) throw new Error("no WebGL 2");
@@ -207,8 +190,8 @@ export function createCube(canvas: HTMLCanvasElement) {
   renderer.setClearColor(0xffffff, 0);
 
   const scene = new Scene();
-  const light = studio(renderer);
-  scene.environment = light.texture;
+  const light = await studio();
+  scene.environment = light;
   scene.environmentIntensity = 0.55;
   // Even enough that each side keeps its logo colour whichever way it faces. The lamp above is
   // close, so its light falls off down the cube, as the logo's gradients do.
@@ -223,6 +206,7 @@ export function createCube(canvas: HTMLCanvasElement) {
   scene.add(cube);
   const camera = new OrthographicCamera(-1, 1, 1, -1, 0.1, 10);
   camera.position.z = 5;
+  await renderer.compileAsync(scene, camera); // or the first drawing would hold everything up
 
   let box = 0; // canvas size, CSS px
   let half = 0;
