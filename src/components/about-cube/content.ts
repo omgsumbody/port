@@ -10,9 +10,16 @@ export const JOBS = [
   { company: "Lincode Labs", role: "Frontend Dev", years: "2017 – 2018", logo: "/about-cube/logos/lincodelabs.webp" },
 ];
 
-// Fill in what is in [brackets]. A cover is anything that CSS can paint: a plain colour until there is a picture, then url(…) center / cover.
-export const LATELY = [
-  { doing: "Listening to", what: "[Song title]", more: " by [Artist].", cover: "linear-gradient(135deg, #f87a50, #d8421e)" },
-  { doing: "Playing", what: "Overwatch", more: ", mostly [Hero].", cover: "#1b2330" },
-  { doing: "Reading", what: "[Book title]", more: ", up to page [212].", cover: "linear-gradient(90deg, #c97a10 9%, #fba531 9%)" },
+type Line = {
+  doing: string;
+  what: string;
+  more: string;
+  cover?: string;
+  shape?: number; // the cover's width divided by its height, if it isn't square
+  song?: string; // from Spotify instead of a cover: Share, Embed track, and the address in what it gives you, up to the question mark
+};
+export const LATELY: Line[] = [
+  { doing: "Listening to", what: "ATM", more: " by Don Toliver, mostly.", song: "https://open.spotify.com/embed/track/0FrESd7LNffZyGZ37VuSmH" },
+  { doing: "Playing", what: "Pokémon Unbound", more: ".", cover: "/about-cube/covers/pokemon-unbound.webp" },
+  { doing: "Reading", what: "Creative Selection", more: " by Ken Kocienda, page 60-ish.", cover: "/about-cube/covers/creative-selection.webp", shape: 0.658 },
 ];

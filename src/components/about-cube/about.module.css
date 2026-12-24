@@ -123,7 +123,7 @@ html:has(.page) {
 
 /* ─── Lately ─── */
 
-/* Pointed at, a cover leaves its line and stands at the other end of the column, as tall as the three lines together. */
+/* Pointed at, a cover leaves its line and stands beside the column (Lately.tsx), as tall as the three lines together. */
 .lately {
   line-height: calc(var(--line) * 2);
 }
@@ -131,28 +131,103 @@ html:has(.page) {
   cursor: default;
 }
 .cover {
+  --round: calc(var(--shape, 1) * var(--shape, 1)); /* a book has sharper corners */
+
   display: inline-block;
   position: relative;
-  width: var(--small);
+  width: calc(var(--small) * var(--shape, 1));
   height: var(--small);
   margin: 0 0.4em 0 0.2em;
   vertical-align: -0.5em;
 }
-.cover span {
+.picture,
+.player {
   position: absolute;
   top: 0;
   left: 0;
-  width: var(--cover);
-  height: var(--cover);
-  border-radius: 2.3em;
-  transform: scale(0.1656); /* small / big */
   transform-origin: 0 0;
+}
+.picture {
+  width: calc(var(--cover) * var(--shape, 1));
+  height: var(--cover);
+  border-radius: calc(var(--round) * 2.3em);
+  transform: scale(0.1656); /* small / big */
   transition: transform 0.32s cubic-bezier(0.4, 0.1, 0.3, 1), border-radius 0.32s;
 }
-.row:hover .cover span {
-  border-radius: 0.63em;
-  transform: translate(var(--dx), var(--dy)); /* AboutPage.tsx */
+.row:hover .picture {
+  border-radius: calc(var(--round) * 0.63em);
+  transform: translate(var(--dx), var(--dy));
   transition: transform 0.42s cubic-bezier(0.3, 1.2, 0.45, 1) 0.07s, border-radius 0.42s 0.07s;
+}
+
+/*
+ * The song has Spotify's player instead. Folded up it is a square with a play button on it. That comes out like a cover, opens
+ * to the right, and the button goes to where the player has its own. Then the player is shown, as it is and with nothing over it.
+ */
+.player {
+  width: var(--w, 300px);
+  height: 152px;
+  color: #5a5344;
+  background: currentColor; /* the player's own for this song */
+  clip-path: inset(0 calc(100% - 152px) 0 0 round 37px);
+  transform: scale(var(--folded, 0.165));
+  transition: transform 0.32s cubic-bezier(0.4, 0.1, 0.3, 1), clip-path 0.2s;
+}
+.player[data-open] {
+  clip-path: inset(0 round 12px);
+  transform: translate(var(--dx), var(--dy));
+  transition: transform 0.42s cubic-bezier(0.3, 1.2, 0.45, 1) 0.07s, clip-path 0.32s cubic-bezier(0.3, 0, 0.2, 1) 0.25s;
+}
+.player button {
+  position: absolute;
+  inset: 0;
+  color: inherit;
+  outline: none;
+}
+.cover:has(button:focus-visible) {
+  border-radius: 0.38em;
+  outline: 2px solid #1b2330;
+  outline-offset: 3px;
+}
+.player svg {
+  position: absolute;
+  top: 61px;
+  left: 61px;
+  width: 30px;
+  height: 30px;
+  transform: scale(3);
+  transition: transform 0.2s;
+}
+.player[data-open] svg {
+  transform: translate(calc(var(--w) - 106px), 47px);
+  transition: transform 0.32s cubic-bezier(0.3, 0, 0.2, 1) 0.25s;
+}
+/* On a slow connection it has to wait for Spotify. */
+.player[data-open]:not(:has([data-there])) svg {
+  animation: wait 0.7s 1.6s ease-in-out infinite alternate;
+}
+@keyframes wait {
+  to {
+    opacity: 0.4;
+  }
+}
+.spotify,
+.player iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  opacity: 0;
+  transition: opacity 0.1s;
+}
+.player[data-open] .spotify {
+  opacity: 1;
+  transition: opacity 0.2s 0.5s; /* not before the button is in its place */
+}
+.player iframe[data-there] {
+  opacity: 1;
+  transition: opacity 0.2s 0.05s;
 }
 
 /* ─── Words that do something (toys.ts) ─── */

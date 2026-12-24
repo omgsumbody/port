@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { onPhone, TEXT, textSize } from "@/components/home-cube/units";
+import { TEXT, textSize } from "@/components/home-cube/units";
 import { isBooted } from "@/lib/boot";
 import s from "./about.module.css";
 import { JOBS, LATELY, PORTRAIT } from "./content";
 import { flow } from "./flow";
 import Finale from "./Finale";
+import Lately from "./Lately";
 import { BEHIND, HEAD, PUSH, WIDE, WORD } from "./measures";
 import { HOME, useStage } from "./Stage";
 import { play, type ToyName } from "./toys";
@@ -92,14 +93,6 @@ export default function AboutPage() {
       const steps = Math.round(PUSH * em * pixels);
       page.style.setProperty("--over", `${steps / pixels}px`);
       page.style.setProperty("--path", path(steps));
-      // A big cover stands at the right end of the three lines, on a phone above them.
-      for (const cover of page.querySelectorAll<HTMLElement>(`.${s.row} .${s.cover}`)) {
-        const here = cover.getBoundingClientRect();
-        const all = cover.closest("ul")!.getBoundingClientRect();
-        const big = (cover.firstElementChild as HTMLElement).offsetWidth;
-        cover.style.setProperty("--dx", `${all.right - big - here.left}px`);
-        cover.style.setProperty("--dy", `${all.top + (onPhone() ? -1.04 * big : (all.height - big) / 2) - here.top}px`);
-      }
       flow.kick();
     };
     measure();
@@ -153,11 +146,14 @@ export default function AboutPage() {
       <div className={s.top} />
       <div aria-hidden className={s.warm}>
         <img src={JOBS[0].logo} alt="" width={200} height={200} className={s.logo} />
-        {LATELY.map(({ what, cover }) => (
-          <span key={what} className={s.cover}>
-            <span style={{ background: cover }} />
-          </span>
-        ))}
+        {LATELY.map(
+          ({ cover }) =>
+            cover && (
+              <span key={cover} className={s.cover}>
+                <span className={s.picture} style={{ background: `url(${cover}) center / cover` }} />
+              </span>
+            ),
+        )}
         <b>Look</b>
       </div>
       <div ref={paneRef} className={s.pane} />
@@ -275,20 +271,7 @@ export default function AboutPage() {
       </section>
 
       <section aria-label="Lately" data-turns className={`${s.part} ${s.last}`}>
-        <ul className={`${s.lately} ${s.moves}`}>
-          {LATELY.map(({ doing, what, more, cover }) => (
-            <li key={doing}>
-              <span className={s.row} onClick={() => {} /* or an iPhone doesn't take a tap for pointing at it */}>
-                {doing}{" "}
-                <span aria-hidden className={s.cover}>
-                  <span style={{ background: cover }} />
-                </span>
-                <b>{what}</b>
-                {more}
-              </span>
-            </li>
-          ))}
-        </ul>
+        <Lately />
       </section>
 
       <div data-turns className="relative h-dvh">
