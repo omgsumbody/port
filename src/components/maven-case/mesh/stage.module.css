@@ -1,0 +1,86 @@
+/* A screen is drawn at its real size and scaled as a whole, so it looks the same in every window. */
+
+.stage {
+  --shown: calc(var(--tile) - var(--frame) * 2);
+
+  position: relative;
+  flex: none;
+  width: var(--shown);
+  height: calc(var(--shown) * 552 / 1008);
+  margin-block: var(--frame);
+  overflow: hidden;
+  border-radius: calc(var(--corner) - var(--frame));
+}
+.screen {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1008px;
+  height: 552px;
+  overflow: hidden;
+  border-radius: 8px;
+  transform: scale(tan(atan2(var(--shown), 1008px)));
+  transform-origin: 0 0;
+}
+
+/* The pointer that shows how it works. */
+.pointer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  width: calc(var(--q) * 24);
+  height: calc(var(--q) * 24);
+  margin: calc(var(--q) * -2.5) 0 0 calc(var(--q) * -3.5);
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(calc(var(--shown) * 0.62), calc(var(--shown) * 0.49));
+  transition: transform 0.6s cubic-bezier(0.45, 0.05, 0.2, 1), opacity 0.25s ease-out;
+}
+.pointer[data-on] {
+  opacity: 1;
+}
+.pointer svg {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 calc(var(--q) * 1.5) calc(var(--q) * 2) rgb(0 0 0 / 0.28));
+  transform-origin: 15% 10%;
+  transition: transform 0.12s ease-out;
+}
+.pointer[data-down] svg {
+  transform: scale(0.82);
+}
+/* A ring goes out from where it presses. */
+.pointer::before {
+  content: "";
+  position: absolute;
+  top: calc(var(--q) * -14);
+  left: calc(var(--q) * -13);
+  width: calc(var(--q) * 34);
+  height: calc(var(--q) * 34);
+  border-radius: 50%;
+  background: rgb(21 101 188 / 0.24);
+  opacity: 0;
+  transform: scale(1.25);
+  transition: transform 0.45s ease-out, opacity 0.45s ease-out;
+}
+.pointer[data-down]::before {
+  opacity: 1;
+  transform: scale(0.35);
+  transition: none;
+}
+
+.right {
+  display: flex;
+  gap: 1.6em;
+}
+
+/* A small piece of the interface, so many times as big as it really is. */
+.piece {
+  --shown: var(--q);
+
+  flex: none;
+}
+.piece > * {
+  zoom: calc(tan(atan2(var(--shown), 1px)) * var(--by));
+}

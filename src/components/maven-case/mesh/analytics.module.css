@@ -1,0 +1,268 @@
+.page {
+  position: absolute;
+  inset: 0;
+  background: #f5f7f9;
+}
+.top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 60px;
+  padding: 0 20px;
+  border-bottom: 1px solid #cfd7df;
+  background: #fff;
+}
+.top > svg {
+  color: var(--blue);
+}
+.top > span {
+  flex: 1;
+  color: var(--grey);
+}
+.whose {
+  display: flex;
+  overflow: hidden;
+  border: 1px solid var(--blue);
+  border-radius: 6px;
+}
+.whose > button {
+  height: 32px;
+  padding: 0 14px;
+  font-weight: 590;
+  color: var(--blue);
+  background: #fff;
+}
+.whose > button[aria-pressed="true"] {
+  color: #fff;
+  background: var(--blue);
+}
+.counts {
+  position: absolute;
+  top: 76px;
+  left: 20px;
+  display: flex;
+  gap: 12px;
+  width: 612px;
+}
+.counts > p {
+  flex: 1;
+  height: 72px;
+  padding: 11px 16px;
+  border: 1px solid var(--edge-line);
+  border-radius: 8px;
+  background: #fff;
+}
+.counts strong {
+  display: block;
+  margin-top: 2px;
+  font-size: 22px;
+  line-height: 28px;
+}
+.chart {
+  position: absolute;
+  top: 160px;
+  left: 20px;
+  width: 612px;
+  height: 372px;
+  padding: 16px 20px;
+  border: 1px solid var(--edge-line);
+  border-radius: 8px;
+  background: #fff;
+}
+.chart > strong {
+  display: block;
+  margin-bottom: 12px;
+}
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 42px;
+}
+.bar[data-meant] {
+  font-weight: 590;
+}
+.bar > :first-child {
+  flex: none;
+  width: 92px;
+}
+.bar > i {
+  flex: 1;
+}
+.bar > i > i {
+  display: block;
+  height: 16px;
+  border-radius: 0 4px 4px 0;
+  background: #a9c8e6;
+  transform-origin: 0 50%;
+  transition: transform 0.24s ease-out;
+}
+.bar[data-meant] > i > i {
+  background: var(--deep);
+}
+.bar > :last-child {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  width: 150px;
+}
+.bar em {
+  height: 20px;
+  padding: 0 8px;
+  border-radius: 10px;
+  font-size: 12px;
+  line-height: 20px;
+  font-style: normal;
+  color: #0b5a22;
+  background: #ddf3e1;
+}
+.maven {
+  position: absolute;
+  top: 76px;
+  left: 652px;
+  width: 336px;
+  height: 456px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: var(--ring);
+}
+.maven > :first-child {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 43px;
+  padding: 0 14px;
+}
+.tips {
+  display: grid;
+  gap: 6px;
+  padding: 8px;
+}
+.tips > div {
+  padding: 12px 12px 6px;
+  border-radius: 6px;
+  transition: background-color 0.2s ease-out;
+}
+.tips > [data-on] {
+  background: #eaf1f9;
+}
+.tips p {
+  margin-top: 2px;
+}
+.tips button {
+  margin-top: 2px;
+}
+.ask {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  height: 410px;
+  padding: 16px;
+}
+.ask form {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-self: stretch;
+  gap: 8px;
+}
+.ask form > div {
+  display: flex;
+  gap: 8px;
+  margin-top: auto;
+}
+.ask input {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid #999;
+  border-radius: 4px;
+}
+.ask input + button {
+  height: 40px;
+}
+.wish {
+  padding: 10px 12px;
+  border: 1px solid #a9bbcd;
+  border-radius: 8px;
+  text-align: left;
+}
+.wish:hover {
+  background: #eef2f6;
+}
+.lost {
+  color: var(--grey);
+}
+.said {
+  align-self: flex-end;
+  max-width: 270px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #eaf1f9;
+}
+.ask ol {
+  display: grid;
+  gap: 10px;
+  counter-reset: step;
+}
+.ask li {
+  display: flex;
+  gap: 10px;
+}
+.ask li::before {
+  content: counter(step);
+  counter-increment: step;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  font-size: 12px;
+  line-height: 20px;
+  font-weight: 590;
+  text-align: center;
+  color: var(--deep);
+  background: #e3ebf3;
+}
+.yes {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.did {
+  display: flex;
+  gap: 10px;
+}
+.did > span {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  color: #fff;
+  background: #158f24;
+}
+
+/* A few of them, small, next to what Maven says. */
+.few > .bar {
+  height: 26px;
+  font-size: 12px;
+}
+.few > .bar > :first-child {
+  width: 74px;
+}
+.few > .bar > :last-child {
+  width: 32px;
+}
+.few > .bar > i > i {
+  height: 12px;
+}
+.few > strong {
+  display: block;
+  margin-bottom: 6px;
+}

@@ -5,8 +5,9 @@ import { usePathname } from "next/navigation";
 import MobileSplash from "@/components/MobileSplash";
 import { markBooted } from "@/lib/boot";
 
-// Pages that ship their own phone layout skip the "desktop recommended" splash.
-const RESPONSIVE_ROUTES = ["/home-lab", "/about", "/review-settings"];
+// Pages that ship their own phone layout skip the "desktop recommended" splash. /render holds the
+// bare stages scripts/render-video.mjs films, some of them phone-sized.
+const RESPONSIVE_ROUTES = ["/home-lab", "/about", "/review-settings", "/stories-lab", "/render"];
 
 export default function ViewportGate({ children }: { children: React.ReactNode }) {
   const pathname = usePathname() ?? "";

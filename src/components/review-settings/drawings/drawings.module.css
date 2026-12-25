@@ -1,0 +1,530 @@
+/*
+ * The drawings of Review Settings. What all case studies' drawings share is in case-study/drawing.module.css.
+ */
+
+.board {
+  composes: board from "../../case-study/drawing.module.css";
+}
+.art {
+  composes: art from "../../case-study/drawing.module.css";
+}
+.label {
+  composes: label from "../../case-study/drawing.module.css";
+}
+.with {
+  composes: with from "../../case-study/drawing.module.css";
+}
+
+/* The goals: businesses with windows, pages with lines on the front one, people with heads. */
+.goals > i::before,
+.goals > i::after {
+  content: "";
+  position: absolute;
+  opacity: 0;
+  transition: opacity 0.2s ease-out;
+}
+.goals > i::before {
+  inset: calc(var(--p) * 8) calc(var(--p) * 7) calc(var(--p) * 6);
+  background-image: linear-gradient(rgb(255 255 255 / 0.75) 0 0);
+}
+.goals > i::before {
+  mask: conic-gradient(from 90deg at calc(100% - var(--p) * 5) calc(100% - var(--p) * 7), #000 25%, transparent 0) 0 0 / calc(var(--p) * 7.6) calc(var(--p) * 14);
+}
+.goals > i::after {
+  left: 50%;
+  bottom: calc(100% + var(--p) * 3);
+  width: calc(var(--p) * 19);
+  height: calc(var(--p) * 19);
+  margin-left: calc(var(--p) * -9.5);
+  border-radius: 50%;
+  background: inherit;
+}
+.goals[data-at="0"] > i::before,
+.goals[data-at="3"] > i::after {
+  opacity: 1;
+  transition-delay: 0.45s;
+}
+
+/* ─── The solutions ─── */
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  height: calc(var(--p) * 26);
+  padding: 0 calc(var(--p) * 12);
+  border-radius: 99px;
+  color: rgb(0 0 0 / 0.6);
+  background: #efefef;
+  transition: background-color 0.3s ease-out, color 0.3s ease-out;
+}
+.pill[data-on] {
+  color: #fff;
+  background: #474747;
+}
+.group {
+  position: absolute;
+  border-radius: calc(var(--p) * 12);
+  background: #f1f1f1;
+  opacity: 0;
+  transition: opacity 0.4s ease-out;
+}
+.group[data-on] {
+  opacity: 1;
+}
+.today {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(var(--p) * 1.5);
+  background: rgb(0 0 0 / 0.75);
+  border-radius: 1px;
+}
+.field {
+  display: flex;
+  position: absolute;
+  align-items: center;
+  gap: calc(var(--p) * 10);
+  border-radius: calc(var(--p) * 11);
+  background: #f1f1f1;
+  color: rgb(0 0 0 / 0.85);
+}
+
+/* ─── Kickoff: four small drawings beside each other, each with its name under it ─── */
+
+.four {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  column-gap: calc(var(--p) * 20);
+}
+.four p {
+  margin: calc(var(--p) * 12) calc(var(--p) * -14) 0 0;
+}
+
+/* ─── Strategy: what the numbers, the interviews and the tests said ─── */
+
+.funnel {
+  width: 100%;
+  padding: calc(var(--p) * 28) calc(var(--p) * 30) calc(var(--p) * 26);
+  color: rgb(0 0 0 / 0.6);
+}
+.funnel > p {
+  display: flex;
+  justify-content: space-between;
+}
+.funnel > p > b {
+  width: 100%;
+  padding-left: 54%;
+}
+.line {
+  display: flex;
+  gap: calc(var(--p) * 2);
+  height: calc(var(--p) * 7);
+  margin-block: calc(var(--p) * 9) calc(var(--p) * 7);
+}
+.line > i {
+  border-radius: calc(var(--p) * 1.5);
+}
+.line > :first-child {
+  border-start-start-radius: 99px;
+  border-end-start-radius: 99px;
+}
+.line > :last-child {
+  border-start-end-radius: 99px;
+  border-end-end-radius: 99px;
+}
+.funnel > dl {
+  display: flex;
+  justify-content: space-between;
+  margin-top: calc(var(--p) * 30);
+}
+.funnel dt {
+  font-size: calc(var(--p) * 16);
+  line-height: calc(var(--p) * 24);
+}
+
+.notes {
+  position: relative;
+  width: 100%;
+  height: calc(var(--p) * 196);
+}
+.notes > img {
+  position: absolute;
+  top: calc(var(--p) * 14);
+  width: calc(var(--p) * 216);
+  height: auto;
+  border: calc(var(--p) * 4) solid #fff;
+  border-radius: calc(var(--p) * 7);
+  box-shadow: 0 1px 6px rgb(0 0 0 / 0.14);
+  transition: transform 0.45s var(--move);
+}
+.notes > :nth-child(1) {
+  left: 0;
+  transform: rotate(-4deg);
+}
+.notes > :nth-child(2) {
+  left: calc(var(--p) * 152);
+  transform: translateY(calc(var(--p) * 10)) rotate(2.5deg);
+}
+.notes > :nth-child(3) {
+  right: 0;
+  transform: rotate(-2deg);
+}
+.notes > [data-top] {
+  z-index: 1;
+}
+.notes:hover > [data-top] {
+  transform: scale(1.06);
+}
+
+.versus {
+  display: grid;
+  width: 100%;
+  gap: calc(var(--p) * 8);
+  padding: calc(var(--p) * 24);
+}
+.versus > p {
+  display: grid;
+  grid-template-columns: 1fr calc(var(--p) * 40) 1fr;
+  align-items: center;
+  text-align: center;
+  color: rgb(0 0 0 / 0.6);
+}
+.versus > p > :not(:nth-child(2)) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--p) * 9);
+  height: calc(var(--p) * 52);
+  border-radius: calc(var(--p) * 10);
+  background: #e3e3e3;
+}
+.versus > p > b {
+  background: #fff !important;
+}
+.versus > p > b::before {
+  content: "";
+  width: calc(var(--p) * 7);
+  height: calc(var(--p) * 7);
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.8);
+}
+
+/* ─── The journeys, in a tile ─── */
+
+.journeys {
+  align-self: stretch;
+}
+.step {
+  display: flex;
+  position: absolute;
+  top: 0;
+  left: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: calc(var(--q) * 9);
+  font-size: calc(var(--q) * 13);
+  line-height: calc(var(--q) * 18);
+  font-weight: 500;
+  white-space: nowrap;
+  color: rgb(0 0 0 / 0.85);
+  background: #fff;
+  transition:
+    transform 0.7s var(--move),
+    width 0.7s var(--move),
+    height 0.7s var(--move),
+    background-color 0.4s ease-out,
+    box-shadow 0.4s ease-out,
+    opacity 0.35s ease-out;
+}
+.step[data-outside] {
+  padding-inline: calc(var(--q) * 10);
+  white-space: normal;
+  text-align: center;
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px rgb(0 0 0 / 0.22);
+}
+
+/* ─── Impact ─── */
+
+.won {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  width: 100%;
+  padding-inline: calc(var(--q) * 20);
+  text-align: center;
+}
+.won svg {
+  width: calc(var(--q) * 150);
+  margin: 0 auto calc(var(--q) * 14);
+}
+.drops circle {
+  transition: fill 0.4s ease-out;
+}
+
+/* ─── The three arguments: two white cards in a tile ─── */
+
+.card {
+  position: relative;
+  height: calc(var(--q) * 226);
+  overflow: hidden;
+  border-radius: calc(var(--q) * 14);
+  background: #fff;
+  font-size: calc(var(--q) * 13);
+  line-height: calc(var(--q) * 18);
+  color: rgb(0 0 0 / 0.6);
+}
+.card > b {
+  position: absolute;
+  top: calc(var(--q) * 20);
+  left: calc(var(--q) * 24);
+}
+/* At the foot of a card, what has been done, and what to press for it. */
+.does {
+  display: flex;
+  position: absolute;
+  right: calc(var(--q) * 24);
+  bottom: calc(var(--q) * 20);
+  left: calc(var(--q) * 24);
+  align-items: center;
+  justify-content: space-between;
+}
+.press {
+  display: inline-block;
+  padding: 0.45em 1em;
+  border-radius: 0.65em;
+  color: #fff;
+  background: #474747;
+  transition: transform 0.16s ease-out, background-color 0.16s ease-out;
+}
+.press[data-pressed] {
+  background: #222;
+  transform: scale(0.94);
+}
+
+.tabs {
+  position: relative;
+  height: calc(var(--q) * 46);
+}
+.tabs > span {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: calc(var(--q) * 33);
+  border-radius: calc(var(--q) * 9) calc(var(--q) * 9) 0 0;
+  line-height: calc(var(--q) * 33);
+  text-align: center;
+  transition: transform 0.5s var(--move), background-color 0.3s ease-out;
+}
+.tabs > [data-on] {
+  color: rgb(0 0 0 / 0.85);
+  background: #efefef;
+}
+.sheet {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: calc(var(--q) * 17);
+  height: 100%;
+  padding: calc(var(--q) * 24);
+  background: #efefef;
+}
+.sheet > p {
+  display: flex;
+  gap: calc(var(--q) * 12);
+}
+.sheet i {
+  height: calc(var(--q) * 8);
+  border-radius: calc(var(--q) * 4);
+  background: rgb(0 0 0 / 0.16);
+}
+.sheet > span {
+  position: absolute;
+  top: calc(var(--q) * 142);
+  left: calc(var(--q) * 24);
+}
+.filled {
+  transform-origin: left;
+  animation: fill 0.32s ease-out backwards;
+}
+@keyframes fill {
+  from {
+    opacity: 0;
+    transform: scaleX(0.05);
+  }
+}
+
+.copies {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: calc(var(--q) * 8);
+  padding: calc(var(--q) * 24);
+}
+.copies > i {
+  height: calc(var(--q) * 25);
+  border-radius: calc(var(--q) * 6);
+  background: #e9e9e9;
+  transition: background-color 0.35s ease-out;
+}
+.copies > [data-on] {
+  background: #7d7d7d;
+}
+.copies > :first-child {
+  background: #474747;
+}
+
+.record {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transition: transform 0.9s var(--move);
+  white-space: pre;
+}
+.record > i {
+  display: grid;
+  font-style: normal;
+  animation: drift 7s ease-in-out infinite alternate;
+}
+.record > i > span {
+  grid-area: 1 / 1;
+  transition: opacity 0.4s ease-out 0.25s;
+}
+.record > i > :last-child,
+.record[data-tidy] > i > :first-child {
+  opacity: 0;
+}
+.record[data-tidy] > i {
+  animation: none;
+}
+.record[data-tidy] > i > :last-child {
+  color: rgb(0 0 0 / 0.85);
+  opacity: 1;
+}
+@keyframes drift {
+  to {
+    transform: translate(calc(var(--q) * 7), calc(var(--q) * -5)) rotate(3deg);
+  }
+}
+.heads {
+  opacity: 0;
+  transition: opacity 0.5s ease-out 0.7s;
+}
+.heads[data-on] {
+  opacity: 1;
+}
+.heads > * {
+  position: absolute;
+  top: calc(var(--q) * 28);
+}
+.heads > i {
+  right: calc(var(--q) * 24);
+  left: calc(var(--q) * 24);
+  height: 1px;
+  background: rgb(0 0 0 / 0.09);
+}
+
+.count {
+  position: absolute;
+  top: calc(var(--q) * 20);
+  right: calc(var(--q) * 24);
+  font-variant-numeric: tabular-nums;
+}
+.pile {
+  position: absolute;
+  inset: calc(var(--q) * 52) calc(var(--q) * 24) 0;
+  overflow: hidden;
+}
+.pile > div {
+  transition: transform 0.45s var(--move);
+}
+.pile p {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid rgb(0 0 0 / 0.09);
+  opacity: 0;
+  transform: translateY(calc(var(--q) * 14));
+}
+.pile p[data-on] {
+  opacity: 1;
+  transform: none;
+  transition: transform 0.45s var(--move), opacity 0.3s ease-out;
+}
+.pile p > i {
+  width: calc(var(--q) * 28);
+  height: calc(var(--q) * 16);
+  border-radius: 99px;
+  background: radial-gradient(circle at calc(100% - var(--q) * 8) 50%, #fff calc(var(--q) * 5.6), transparent calc(var(--q) * 6.2)) #474747;
+}
+.pile p > [data-off] {
+  background: radial-gradient(circle at calc(var(--q) * 8) 50%, #fff calc(var(--q) * 5.6), transparent calc(var(--q) * 6.2)) #c9c9c9;
+}
+.ready {
+  display: grid;
+  position: absolute;
+  top: calc(var(--q) * 60);
+  left: calc(var(--q) * 24);
+  gap: calc(var(--q) * 10);
+}
+.ready > p {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--q) * 10);
+  color: rgb(0 0 0 / 0.85);
+}
+.ready svg {
+  width: calc(var(--q) * 18);
+  height: calc(var(--q) * 18);
+}
+
+/* ─── What comes next ─── */
+
+.next {
+  display: grid;
+  gap: calc(var(--p) * 14);
+}
+.said {
+  justify-self: end;
+  width: calc(var(--p) * 410);
+  padding: calc(var(--p) * 13) calc(var(--p) * 18);
+  border-radius: calc(var(--p) * 16) calc(var(--p) * 16) calc(var(--p) * 4) calc(var(--p) * 16);
+  color: rgb(0 0 0 / 0.85);
+  background: #e6e6e6;
+}
+.answer {
+  padding: calc(var(--p) * 18) calc(var(--p) * 20) calc(var(--p) * 20);
+  border-radius: calc(var(--p) * 16) calc(var(--p) * 16) calc(var(--p) * 16) calc(var(--p) * 4);
+  background: #f3f3f3;
+}
+.answer > dl {
+  display: grid;
+  grid-template-columns: calc(var(--p) * 100) 1fr;
+  gap: calc(var(--p) * 3) 0;
+  margin-top: calc(var(--p) * 8);
+}
+.answer dt {
+  font-weight: 400 !important;
+  color: inherit !important;
+}
+.answer dd {
+  color: rgb(0 0 0 / 0.85);
+}
+.answer > .press {
+  margin-top: calc(var(--p) * 14);
+  font-size: 0.8125em;
+  line-height: 1.4;
+}
+.search {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--p) * 12);
+  padding: calc(var(--p) * 13) calc(var(--p) * 18);
+  border-radius: calc(var(--p) * 14);
+  color: rgb(0 0 0 / 0.85);
+  background: #e6e6e6;
+}
+.search > svg {
+  flex: none;
+  width: calc(var(--p) * 18);
+  height: calc(var(--p) * 18);
+  color: rgb(0 0 0 / 0.55);
+}

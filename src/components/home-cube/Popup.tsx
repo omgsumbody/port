@@ -61,7 +61,7 @@ export default function Popup({ ref, name, film, href, place, page, onLeave }: P
   const ballRef = useRef<HTMLButtonElement>(null);
   const ballPictureRef = useRef<HTMLCanvasElement>(null);
   const rehearsal = useRef<Promise<void>>(null);
-  const { customer } = film;
+  const { logo, by, words, story } = film.about;
 
   /** When nothing in it moves any more. */
   const settled = () => Promise.allSettled(dialogRef.current!.getAnimations({ subtree: true }).map((a) => a.finished));
@@ -87,9 +87,9 @@ export default function Popup({ ref, name, film, href, place, page, onLeave }: P
     ball.style.background = from ? "" : AMBER;
     ball.getBoundingClientRect(); // it is there now, and can set off
     dialog.dataset.state = "open";
-    video.controls = window.matchMedia("(prefers-reduced-motion: reduce)").matches; // then it only plays if it is asked to
+    video.controls = !!film.src && window.matchMedia("(prefers-reduced-motion: reduce)").matches; // then it only plays if it is asked to
     await settled();
-    if (dialog.dataset.state === "open" && !video.controls) video.play().catch(() => {});
+    if (film.src && dialog.dataset.state === "open" && !video.controls) video.play().catch(() => {});
   };
 
   const done = () => {
@@ -138,7 +138,7 @@ export default function Popup({ ref, name, film, href, place, page, onLeave }: P
       dialog.style.opacity = dialog.style.visibility = "";
       for (const canvas of canvases) canvas.width = 1; // which empties it
     };
-    const pictures = [film.still, "/home-cube/blocks.webp"].map((src) => {
+    const pictures = [film.still, film.about.logo.src, "/home-cube/blocks.webp"].map((src) => {
       const picture = new Image();
       picture.src = src;
       return picture.decode();
@@ -211,19 +211,18 @@ export default function Popup({ ref, name, film, href, place, page, onLeave }: P
           />
           <div className="absolute inset-x-0 bottom-0 flex flex-col" style={{ top: u(FRAME + 592 + 30), paddingInline: u(50), paddingBottom: u(42) }}>
             <p className="flex items-center leading-none text-[#6a655d]" style={{ gap: u(16), fontSize: `max(11px, ${u(19)})` }}>
-              <svg role="img" aria-label={customer.logo.name} viewBox={`0 0 ${customer.logo.width} ${customer.logo.height}`} className="text-[#1b2330]" style={{ height: u(32) }}>
-                <path d={customer.logo.d} fill="currentColor" fillRule="evenodd" />
-              </svg>
-              {customer.by}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={logo.src} alt={logo.name} width={logo.width} height={logo.height} style={{ width: "auto", height: u(32) }} />
+              {by}
             </p>
             <p className="leading-[1.5] text-[#6a655d]" style={{ marginTop: u(20), fontSize: `max(12px, ${u(25)})` }}>
-              {customer.words.map((words, i) =>
+              {words.map((some, i) =>
                 i % 2 ? (
                   <strong key={i} className="font-medium text-[#1b2330]">
-                    {words}
+                    {some}
                   </strong>
                 ) : (
-                  words
+                  some
                 ),
               )}
             </p>
@@ -231,9 +230,11 @@ export default function Popup({ ref, name, film, href, place, page, onLeave }: P
               <a href={href} onClick={onLeave} className={`${BUTTON} bg-[#1b2330] text-white hover:bg-[#323c4c]`} style={{ height: u(64), paddingInline: u(30) }}>
                 Read full case study
               </a>
-              <a href={customer.story} target="_blank" rel="noopener noreferrer" className={`${BUTTON} bg-[#f0dfca] hover:bg-[#e8d2b6]`} style={{ height: u(64), paddingInline: u(30) }}>
-                Read featured story
-              </a>
+              {story && (
+                <a href={story} target="_blank" rel="noopener noreferrer" className={`${BUTTON} bg-[#f0dfca] hover:bg-[#e8d2b6]`} style={{ height: u(64), paddingInline: u(30) }}>
+                  Read featured story
+                </a>
+              )}
             </div>
           </div>
 

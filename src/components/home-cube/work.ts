@@ -6,14 +6,15 @@
 import type { Story } from "@/components/stories/types";
 
 export type Film = {
-  src: string;
+  src?: string; // without it there is only its first picture, until it has been made
   still: string; // its first picture, shown until it runs
   shows: string; // what can be seen in it, for those who can't
-  customer: {
-    logo: { name: string; width: number; height: number; d: string };
-    by: string; // whose words they are
+  /** What stands under it. */
+  about: {
+    logo: { name: string; src: string; width: number; height: number }; // the original, in its own colours
+    by: string; // whose words they are, or what this is
     words: string[]; // every other piece is a result, and stands out
-    story: string;
+    story?: string; // where it has been written about
   };
 };
 export type Work = {
@@ -25,7 +26,27 @@ export type Work = {
 };
 
 export const WORK: Work[] = [
-  { name: "Review Settings", href: "/review-settings" },
+  {
+    name: "Review Settings",
+    href: "/review-settings",
+    film: {
+      // Rendered from src/components/review-settings/card-video by scripts/render-video.mjs.
+      src: "/review-settings/review-card.mp4",
+      still: "/review-settings/review-card-poster.webp",
+      shows: "A new review cycle is set up on one page. Three teams get the same settings, one template fills in all four, and every step is ticked off.",
+      about: {
+        logo: { name: "Groww", src: "/home-cube/logos/groww.webp", width: 484, height: 132 },
+        by: "Published by Mesh",
+        // Mesh's own words. Only "led to" is added, since their last sentence has no verb.
+        words: [
+          "Groww, a fast-growing fintech company, leveraged Mesh’s innovative platform to elevate ",
+          "high performer density from 5% to 15%",
+          ". This transformation significantly enhanced workforce effectiveness. Improved performance reviews and calibration processes led to more efficient, data-driven, and fair outcomes.",
+        ],
+        story: "https://www.mesh.ai/case-studies-copy",
+      },
+    },
+  },
   {
     name: "Maven",
     href: "/mesh-ai",
@@ -39,13 +60,8 @@ export const WORK: Work[] = [
       src: "https://res.cloudinary.com/des7zr831/video/upload/v1798097677/maven-card-v2_gbmb4k.mp4",
       still: "/maven/maven-card-v2-poster.webp",
       shows: "A manager writes a rough review. Maven checks what is missing, the manager adds it, and Maven makes the tone more diplomatic.",
-      customer: {
-        logo: {
-          name: "DANA",
-          width: 382,
-          height: 109.22,
-          d: "M0 54.61a54.61 54.61 0 1 0 109.22 0a54.61 54.61 0 1 0-109.22 0ZM86.43,54.84V70.21c0,1-.43,1.21-1.27.72a28.08,28.08,0,0,0-3.5-1.78,23.73,23.73,0,0,0-11.49-1.53,55.06,55.06,0,0,0-12.44,3.12c-4,1.35-7.92,2.81-12,3.94a33.41,33.41,0,0,1-10.42,1.37,22.12,22.12,0,0,1-11-3.43A2.71,2.71,0,0,1,23,70.2Q23,55.1,23,40c0-.49,0-1.07.44-1.32s.89.16,1.27.41a21,21,0,0,0,12.15,3.6A32.4,32.4,0,0,0,45.94,41c4.16-1.29,8.18-3,12.27-4.45a74.14,74.14,0,0,1,9.77-3,21.21,21.21,0,0,1,16.73,3.09,3.67,3.67,0,0,1,1.75,3.27c0,5,0,10,0,15ZM151,82.84c7.26.52,15.72-5.12,18.7-8.34,10.36-11.21,10.61-27.42.18-39.16-3.88-4.37-13-9.2-18.77-8.52H130.22V82.77l20.83.07ZM142,70.72V38.87a75,75,0,0,1,9.82,0,15.22,15.22,0,0,1,7.13,2.76c12,8.2,7,27.75-7.33,29.06A71.77,71.77,0,0,1,142,70.72ZM334.39,82.94H346.3V70.88h23.63l.07,12h11.91V63c0-6,.5-13.48-1-18.91a23.62,23.62,0,0,0-45.49-.25c-1.6,5.36-1.06,13.05-1.06,19,0,6.72-.07,13.48,0,20.2Zm11.92-24.19c-.07-5-.6-10.35,1.75-14.2a11.61,11.61,0,0,1,10.15-5.77,11.79,11.79,0,0,1,10.08,5.82c2.32,4,1.77,9,1.71,14.16ZM198.19,82.93h11.87c0-2.52-.32-10.23.11-12.06h23.54l.08,12.05h11.89c-.06-6.68,0-13.35,0-20,0-5.7.53-13.86-1-18.92a23.63,23.63,0,0,0-45.49-.23c-1.59,5.2-1.05,13.15-1.05,18.94,0,6.68-.15,13.53,0,20.19Zm11.88-24.18c-.08-5-.59-10.42,1.76-14.19a11.71,11.71,0,0,1,20.23,0c2.33,4,1.77,9.08,1.73,14.17ZM266.57,48.67,266.4,57c0,7-.34,20.07,0,25.76h11.64c.27-4-.42-32.41.31-33.32,0-5.52,5.77-10.66,11.59-10.68A11.62,11.62,0,0,1,298.06,42c1.48,1.35,3.75,4.43,3.71,7.54.54.31.11,30,.28,33.29H313.7l-.09-33.95c.29-2.66-1.31-6.77-2.34-8.85A23.56,23.56,0,0,0,269,39.67C268,41.72,266.32,45.94,266.57,48.67Z",
-        },
+      about: {
+        logo: { name: "DANA", src: "/home-cube/logos/dana.svg", width: 382, height: 109.22 },
         by: "Published by Mesh",
         // Mesh's own words, from the page the story is on.
         words: [
@@ -61,5 +77,28 @@ export const WORK: Work[] = [
       },
     },
   },
-  { name: "Rabbit" },
+  {
+    name: "Rabbit",
+    href: "/rabbit",
+    film: {
+      // Rendered from src/components/rabbit/card-video by scripts/render-video.mjs. Hosted on Cloudinary, the same file as public/rabbit/rabbit-card.mp4.
+      src: "https://res.cloudinary.com/des7zr831/video/upload/v1798209728/rabbit-card_r5uzdi.mp4",
+      still: "/rabbit/rabbit-card-poster.webp",
+      shows:
+        "The library of Rabbit, every component as big as it is used. The same table is put together twice, in 28 insertions with the components of 2025 and in 6 with those of 2026. One token is switched on, and four pages of Mesh turn dark at once. Then the pages become the library again: 79 components became 47, 31 are used by all seven teams, and they are detached 35% less often.",
+      about: {
+        logo: { name: "Mesh", src: "/home-cube/logos/mesh.svg", width: 108.24, height: 36 },
+        by: "Design system, since August 2022",
+        words: [
+          "Rabbit is the design system I created and maintain at Mesh. In a year it went from ",
+          "79 components to 47",
+          ", and ",
+          "31 of those are used by all seven teams",
+          ", up from none. When a component doesn’t fit, designers detach it. That now happens ",
+          "35% less often",
+          ".",
+        ],
+      },
+    },
+  },
 ];

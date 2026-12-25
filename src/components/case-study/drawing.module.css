@@ -1,0 +1,51 @@
+/*
+ * The drawings of the case studies. In the column --p is the unit and a drawing 520 of them wide, in a tile it is --q and 940.
+ * They are grey, dark is what the words are about, and a small label in them is as big as one under a picture.
+ */
+
+.board {
+  position: relative;
+  width: 100%;
+  contain: layout;
+}
+.board text,
+.text {
+  font-size: 13px; /* of the drawing's own */
+  letter-spacing: -0.003em;
+}
+.art {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.label {
+  font-size: calc(var(--p) * 13);
+  line-height: calc(var(--p) * 18);
+  white-space: nowrap;
+}
+
+/* Pieces that turn into one thing after another. */
+.piece {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transition:
+    transform 0.7s var(--move),
+    width 0.7s var(--move),
+    height 0.7s var(--move),
+    border-radius 0.5s ease-out,
+    background-color 0.5s ease-out,
+    opacity 0.35s ease-out;
+}
+/* What comes with them in one of the pictures, and is only there in that one. */
+.with {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.15s ease-out;
+}
+.with[data-on] {
+  opacity: 1;
+  transition: opacity 0.35s ease-out 0.45s;
+}

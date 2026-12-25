@@ -1,0 +1,280 @@
+/* The drawings of Maven's story. What all case studies' drawings share is in case-study/drawing.module.css. */
+
+.board {
+  composes: board from "../../case-study/drawing.module.css";
+}
+.art {
+  composes: art from "../../case-study/drawing.module.css";
+}
+.label {
+  composes: label from "../../case-study/drawing.module.css";
+}
+.with {
+  composes: with from "../../case-study/drawing.module.css";
+}
+.soft {
+  transition: fill 0.5s ease-out, stroke 0.5s ease-out, opacity 0.35s ease-out, transform 0.7s var(--move);
+}
+
+/* ─── Squares: one for each hour, minute or review ─── */
+
+.squares {
+  display: grid;
+  gap: calc(var(--p) * 7);
+}
+.squares > i {
+  aspect-ratio: 1;
+  border-radius: calc(var(--p) * 4);
+  background: #e4e4e4;
+  transition: background-color 0.4s ease-out, opacity 0.3s ease-out;
+}
+.squares > [data-dark] {
+  background: #474747;
+}
+
+/* ─── The loop ─── */
+
+.loop {
+  display: grid;
+  position: relative;
+  grid-template: "one two three" calc(var(--p) * 76) "five five four" calc(var(--p) * 64) / 1fr 1fr 1fr;
+  gap: calc(var(--p) * 40) calc(var(--p) * 30);
+}
+.loop > p {
+  display: grid;
+  position: relative;
+  place-items: center;
+  padding: 0 calc(var(--p) * 11);
+  border-radius: calc(var(--p) * 16);
+  white-space: normal;
+  text-align: center;
+  text-wrap: balance;
+  color: rgb(0 0 0 / 0.6);
+  background: #ededed;
+  transition: background-color 0.5s ease-out, color 0.5s ease-out;
+}
+.loop > [data-was] {
+  color: rgb(0 0 0 / 0.75);
+  background: #dadada;
+}
+.loop > [data-on] {
+  color: #fff;
+  background: #474747;
+}
+/* Nobody has looked into this one yet. */
+.loop > [data-open] {
+  color: rgb(0 0 0 / 0.85);
+  background: none;
+  outline: calc(var(--p) * 1.5) dashed #ababab;
+  outline-offset: calc(var(--p) * -1.5);
+}
+.loop > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.loop > span {
+  position: absolute;
+  top: calc(var(--p) * 87);
+  left: calc(var(--p) * 90);
+  color: rgb(0 0 0 / 0.55);
+  transition: opacity 0.35s ease-out;
+}
+.start {
+  margin-bottom: calc(var(--p) * 6);
+  color: rgb(0 0 0 / 0.55);
+}
+
+/* ─── What the recordings showed ─── */
+
+.record {
+  position: relative;
+  height: calc(var(--p) * 176);
+  border-radius: calc(var(--p) * 16);
+  background: #ededed;
+  overflow: hidden;
+}
+.tabs {
+  display: flex;
+  gap: calc(var(--p) * 6);
+  padding: calc(var(--p) * 10) calc(var(--p) * 12) 0;
+}
+.tabs > i {
+  width: calc(var(--p) * 96);
+  height: calc(var(--p) * 26);
+  padding: calc(var(--p) * 10) calc(var(--p) * 14);
+  border-radius: calc(var(--p) * 8) calc(var(--p) * 8) 0 0;
+  background: #dcdcdc;
+  transition: background-color 0.25s ease-out;
+}
+.tabs > i::before,
+.write i {
+  content: "";
+  display: block;
+  height: calc(var(--p) * 6);
+  border-radius: 99px;
+  background: #ababab;
+}
+.tabs > [data-on] {
+  background: #fff;
+}
+.tabs > [data-on]::before {
+  background: #474747;
+}
+.write {
+  position: relative;
+  height: calc(var(--p) * 128);
+  margin: 0 calc(var(--p) * 12);
+  border-radius: 0 calc(var(--p) * 8) calc(var(--p) * 8);
+  background: #fff;
+}
+.write > div {
+  position: absolute;
+  inset: calc(var(--p) * 22) calc(var(--p) * 24);
+  opacity: 0;
+  transition: opacity 0.25s ease-out;
+}
+.write > [data-on] {
+  opacity: 1;
+}
+.write i {
+  position: absolute;
+  height: calc(var(--p) * 10);
+  background: #dadada;
+}
+.write i[data-dark] {
+  background: #474747;
+}
+.write > [data-on] i[data-goes="line"] {
+  animation: tries 7s steps(18) infinite;
+}
+.write > [data-on] i[data-goes="words"] {
+  animation: rewords 6s steps(18) infinite;
+}
+@keyframes tries {
+  0%, 4% {
+    clip-path: inset(0 100% 0 0 round 99px);
+  }
+  18%, 24% {
+    clip-path: inset(0 45% 0 0 round 99px);
+  }
+  32%, 38% {
+    clip-path: inset(0 100% 0 0 round 99px);
+  }
+  52%, 58% {
+    clip-path: inset(0 20% 0 0 round 99px);
+  }
+  68%, 74% {
+    clip-path: inset(0 100% 0 0 round 99px);
+  }
+  90%, 100% {
+    clip-path: inset(0 60% 0 0 round 99px);
+  }
+}
+@keyframes rewords {
+  0%, 12% {
+    clip-path: inset(0 0% 0 0 round 99px);
+  }
+  20%, 23% {
+    clip-path: inset(0 100% 0 0 round 99px);
+  }
+  32%, 45% {
+    clip-path: inset(0 40% 0 0 round 99px);
+  }
+  52%, 55% {
+    clip-path: inset(0 100% 0 0 round 99px);
+  }
+  66%, 80% {
+    clip-path: inset(0 15% 0 0 round 99px);
+  }
+  86%, 89% {
+    clip-path: inset(0 100% 0 0 round 99px);
+  }
+  100% {
+    clip-path: inset(0 0% 0 0 round 99px);
+  }
+}
+.said {
+  color: rgb(0 0 0 / 0.85);
+}
+.nextup {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  padding: calc(var(--p) * 4) calc(var(--p) * 14);
+  border-radius: 99px;
+  color: #fff;
+  background: #474747;
+}
+.write > [data-on] .nextup {
+  animation: press 3.4s ease-out infinite;
+}
+@keyframes press {
+  0%, 62%, 80%, 100% {
+    scale: 1;
+  }
+  68% {
+    scale: 0.92;
+  }
+}
+.write i[data-empty] {
+  background: none;
+  outline: calc(var(--p) * 1.5) dashed #bdbdbd;
+  outline-offset: calc(var(--p) * -1.5);
+}
+
+/* ─── What fits into three weeks ─── */
+
+.plan {
+  height: calc(var(--p) * 198);
+}
+.needs {
+  display: flex;
+  gap: calc(var(--p) * 5);
+  height: calc(var(--p) * 21);
+}
+.needs > i {
+  flex: 1;
+  border-radius: calc(var(--p) * 4);
+  background: #e4e4e4;
+  transition: background-color 0.4s ease-out;
+}
+.needs > [data-dark] {
+  background: #474747;
+}
+.plan > span {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  height: calc(var(--p) * 28);
+  padding: 0 calc(var(--p) * 13);
+  border-radius: 99px;
+  color: rgb(0 0 0 / 0.6);
+  background: #ededed;
+  transition: background-color 0.4s ease-out, color 0.4s ease-out;
+}
+.plan > [data-was] {
+  color: rgb(0 0 0 / 0.75);
+  background: #dadada;
+}
+.plan > [data-on] {
+  color: #fff;
+  background: #474747;
+}
+.plan > p {
+  position: absolute;
+  color: rgb(0 0 0 / 0.55);
+}
+.plan > [data-line] {
+  bottom: 0;
+}
+.plan > [data-line]::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--p) * -10) 0 auto;
+  height: calc(var(--p) * 4);
+  border-radius: 99px;
+  background: currentColor;
+}
