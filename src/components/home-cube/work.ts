@@ -30,8 +30,8 @@ export const WORK: Work[] = [
     name: "Review Settings",
     href: "/review-settings",
     film: {
-      // Rendered from src/components/review-settings/card-video by scripts/render-video.mjs.
-      src: "/review-settings/review-card.mp4",
+      // Rendered from src/components/review-settings/card-video by scripts/render-video.mjs. Hosted on Cloudinary, the same file as public/review-settings/review-card.mp4.
+      src: "https://res.cloudinary.com/des7zr831/video/upload/v1798225301/review-card_yelr2z.mp4",
       still: "/review-settings/review-card-poster.webp",
       shows: "A new review cycle is set up on one page. Three teams get the same settings, one template fills in all four, and every step is ticked off.",
       about: {
