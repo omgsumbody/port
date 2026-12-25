@@ -48,7 +48,7 @@ export function createPills(canvas: HTMLCanvasElement, items: { label: HTMLEleme
   }));
   type Pill = (typeof pills)[number];
 
-  let last = 2; // so the first one isn't what the name turns into first
+  let last = 1; // so the first one isn't what the name turns into first
   let corner = { x: 0, y: 0 }; // the canvas's, in CSS pixels
   let scale = 1; // lettering units to a CSS pixel
   let pixels = 1;
@@ -82,8 +82,9 @@ export function createPills(canvas: HTMLCanvasElement, items: { label: HTMLEleme
     first: Promise.any(coming),
     all: Promise.allSettled(coming),
     /**
-     * It swells up into the next material, but not the one the name is `wearing`. While it is up it only wobbles, if it is
-     * hit, there on the page. False if there are no materials yet. `as` is the one it has to be, if that is there.
+     * It swells up into the next material that no other item is made of just then, and if it can, not into the one the name
+     * is `wearing`. While it is up it only wobbles, if it is hit, there on the page. False if there are no materials yet.
+     * `as` is the one it has to be, if that is there.
      */
     hit(i: number, hit: Hit | undefined, now: number, wearing: number, as?: number) {
       if (!made.some(Boolean)) return false;
@@ -94,9 +95,10 @@ export function createPills(canvas: HTMLCanvasElement, items: { label: HTMLEleme
         const units = scale / pill.size.at(now);
         pill.knocks = [...pill.knocks, knockFrom(hit, pill.middle + (hit.x - pill.x) * units, PILLS.high / 2 + (hit.y - pill.y) * units, now)].slice(-KNOCKS);
       } else if (!caught) {
-        const taken = [wearing, ...pills.filter((other) => other.size.air(now) > 0).map((other) => other.on)];
+        const others = pills.filter((other) => other.size.air(now) > 0).map((other) => other.on);
         const order = made.map((_, k) => (last + 1 + k) % made.length).filter((k) => made[k]);
-        pill.on = as !== undefined && made[as] ? as : (last = order.find((k) => !taken.includes(k)) ?? order[0]);
+        const free = order.filter((k) => !others.includes(k));
+        pill.on = as !== undefined && made[as] ? as : (last = free.find((k) => k !== wearing) ?? free[0] ?? order[0]);
         pill.fresh = true;
         pill.knocks = [];
       }

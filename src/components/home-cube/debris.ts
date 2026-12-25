@@ -6,7 +6,6 @@ import type { Hit } from "./motion";
 import { createScraps } from "./scraps";
 import type { Seen } from "./skin";
 import { EYE, ONTO, createTumble, type Ball, type Burst, type Loose, type Stage, type Tumble } from "./tumble";
-import { createYarn } from "./yarn";
 
 /*
  * What is left of the name when it bursts, whatever it was made of: it comes off in front of the next material,
@@ -37,8 +36,8 @@ export type Kind<T extends Loose = Loose> = {
 };
 export type Make = (kit: Kit, tumble: Tumble) => Promise<Kind>;
 
-const KINDS = { scraps: createScraps, feathers: createFeathers, yarn: createYarn, lumps: createLumps, drops: createDrops } satisfies Record<string, Make>;
-export type Falls = keyof typeof KINDS | "shards"; // the shards are on hold, with the kintsugi (skin.ts)
+const KINDS = { scraps: createScraps, feathers: createFeathers, lumps: createLumps, drops: createDrops } satisfies Record<string, Make>;
+export type Falls = keyof typeof KINDS | "yarn" | "shards"; // those two are on hold, with the knit and the kintsugi (skin.ts)
 export type Debris = ReturnType<typeof createDebris>;
 
 /** Throws where WebGL 2 isn't available. Loading goes on whenever `calm` says so. */

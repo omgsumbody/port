@@ -28,7 +28,7 @@ import type { Skin } from "./skin";
  * Home as one screen: the menu (MenuBar.tsx), the name standing behind three case study blocks, and the logo
  * cube drifting between them. The cube bounces off everything. At rest the name is only a shade
  * off the page; when the cube hits it, all of it at once springs up a size and swells into the next of
- * six materials, silver foil first, and a little later it goes back. Hit again while it is full, it
+ * four materials, silver foil first, and a little later it goes back. Hit again while it is full, it
  * breaks the way that material does: what is left of it comes down on both sides of the blocks, and the
  * next material swells up in its place. A menu item that is hit turns into a pill of one of those
  * materials for a while, or as long as it is pointed at. The blocks are solid and the cube never changes them; what they show moves

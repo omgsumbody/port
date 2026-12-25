@@ -8,8 +8,8 @@ On the page itself, only while developing: the key **H** hits the name, **M** th
 graphics chip doubles the longest frame (31 instead of 11 ms), and it looks like a fault of whatever was changed last.
 
 ## Looking
-- `look.mjs out.png which t,t,… [crop] [scale] [columns] [zoom]` – one material on the name (0 foil, 1 puffer, 2 knit, 3 jelly, 4 kintsugi, 5 soap).
-- `pop.mjs out.png t,t,…` – the name breaking, whole screens; `WHICH=0` to `5` says which material.
+- `look.mjs out.png which t,t,… [crop] [scale] [columns] [zoom]` – one material on the name (0 foil, 1 puffer, 2 jelly, 3 soap, the order in `skin.ts`; the knit and the kintsugi are on hold).
+- `pop.mjs out.png t,t,…` – the name breaking, whole screens; `WHICH=0` to `3` says which material.
 - `pills.mjs out.png` – every material on every item of the menu. `… 0.05,0.1,0.3 1536x730 2 1.25 all` – the whole menu hit at once, at those moments.
 - `states.mjs out.png t t …` – the name at those moments after its first hit; `where.mjs t t …` – the whole page then.
 - `falls.mjs [0 to 8 …]` – what people see with reduced motion, without WebGL, with pictures missing, with the graphics lost.
@@ -19,7 +19,7 @@ graphics chip doubles the longest frame (31 instead of 11 ms), and it looks like
 - `loop-gaps.mjs [slow|fast] [hits] [seconds between] [limit]` – the name hit again and again in real time, all the way round, with every frame that took too long.
 - `menu-cost.mjs [slow|fast]` – the same for the menu, alone and together with the name.
 - `first-show.mjs [slow|fast] [burst] [kinds]` – the longest gap the very first time each thing shows.
-- `pops.mjs [WxH] [hits]` – all six break-ups by hand: does anything go astray, does all of it lie still, is all of it gone in the end.
+- `pops.mjs [WxH] [hits]` – all break-ups by hand: does anything go astray, does all of it lie still, is all of it gone in the end.
 - `register.mjs` – how far the name is drawn from where the page thinks it is. `REAL=1 HEADED=1` uses the screen's own scaling.
 - `js.mjs`, then `rooms.mjs`, then `sim.mjs <size 0-7> <minutes> [seed] [push]` – lets the cube drift for hours: overlaps, getting stuck, how often the name is hit. Run several at once.
 - `order.mjs slow idle,hit,hit` – gaps around chosen events.

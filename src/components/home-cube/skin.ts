@@ -1,6 +1,5 @@
 import { createFoil } from "./foil";
 import { createJelly } from "./jelly";
-import { createKnit } from "./knit";
 import { LETTERING } from "./lettering";
 import { KNOCKS, createKit, knockFrom, paint, parts, type Knock, type Material } from "./material";
 import type { Hit } from "./motion";
@@ -10,9 +9,10 @@ import { createSoap } from "./soap";
 /*
  * What the name is made of while it is changed. Every hit brings the next material; they all paint on
  * this one canvas over the lettering, as full and as big as they are told (size.ts).
- * On hold: kintsugi. To bring it back, put createKintsugi (kintsugi.ts) in again before the soap, and the shards in debris.ts.
+ * On hold: the knit and the kintsugi. To bring one back, put createKnit (knit.ts) or createKintsugi (kintsugi.ts) in again before
+ * the soap, what is left of it, yarn or shards, in debris.ts, and its sounds in the same place in sound/sounds.ts.
  */
-export const MATERIALS = [createFoil, createPuffer, createKnit, createJelly, createSoap];
+export const MATERIALS = [createFoil, createPuffer, createJelly, createSoap];
 
 const AROUND = { x: -22, y: -24, width: 2070, height: 634 }; // what they may paint on
 const MIDDLE = { x: LETTERING.width / 2, y: LETTERING.height / 2 }; // the name grows about this
