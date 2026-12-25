@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type ComponentType, type MouseEvent, type RefObject } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { sound } from "@/components/sound/play";
 import { preloadImage } from "@/components/stories/preload";
 import { isIntroPlaying, onIntroReveal, setHeroReady } from "@/lib/boot";
 import type HomeStory from "./HomeStory";
@@ -30,7 +31,7 @@ import type { Skin } from "./skin";
  * six materials, silver foil first, and a little later it goes back. Hit again while it is full, it
  * breaks the way that material does: what is left of it comes down on both sides of the blocks, and the
  * next material swells up in its place. A menu item that is hit turns into a pill of one of those
- * materials for a while. The blocks are solid and the cube never changes them; what they show moves
+ * materials for a while, or as long as it is pointed at. The blocks are solid and the cube never changes them; what they show moves
  * only when one of them is pointed at. One with a film opens when it is clicked (Popup.tsx), and until
  * it is closed again nothing else on the page moves, draws or loads.
  *
@@ -137,8 +138,7 @@ export default function CubeHome({ menu, onReady, onLoaded, asleep }: Props) {
       const blocks = floor.map((box, i) => roundedBox(`block-${i}`, false, box, corner));
       const letters = letteringOutline("name", nameBox, Math.min(...blocks.map((o) => o.top)) + 1);
       const items = bar.measure().flatMap((box, i) => (tucked(i) ? [] : roundedBox(`menu-${i}`, true, box, Infinity)));
-      const burger = bar.burger();
-      if (burger) items.push(roundedBox("burger", false, burger, Infinity));
+      items.push(roundedBox("button", false, bar.button(), Infinity));
       return { width: frame.width, height: frame.height, unit: unit(), half: CUBE * unit(), obstacles: [...items, ...letters, ...blocks] };
     };
 
@@ -166,13 +166,14 @@ export default function CubeHome({ menu, onReady, onLoaded, asleep }: Props) {
       breaking = null;
       const middle = { x: nameBox.left + nameBox.width / 2, y: nameBox.top + nameBox.height / 2, pixels: 1 / onName(0, 0).units };
       if (!skin?.falls || !debris?.pop(skin.falls, hit, middle, clock)) return;
+      sound.breaks(skin.on, hit.force);
       skin.burst(hit.x, hit.y, clock, size.at(clock));
       size.burst(clock);
     };
     const onHit = (id: string, hit: Hit) => {
-      if (id.startsWith("menu")) return bar.change(itemOf(id), CHANGED_FOR, hit, { wearing: skin && size.air(clock) > 0 ? skin.on : -1 });
+      if (id.startsWith("menu")) return bar.change(itemOf(id), CHANGED_FOR, hit);
       const el = things.get(id);
-      if (!el || id.startsWith("block")) return; // walls and blocks just take it
+      if (!el || id.startsWith("block")) return; // the walls, the blocks and the round button just take it
       goesBack = clock + CHANGED_FOR; // counted from the last time it was hit
       const caught = size.air(clock) > 0; // on its way back: then it swells up again as what it was
       const full = !size.hit(clock);
@@ -180,11 +181,12 @@ export default function CubeHome({ menu, onReady, onLoaded, asleep }: Props) {
         const { x, y } = onName(hit.x, hit.y);
         const there = { ...hit, x, y };
         const ripe = full && skin.falls && size.since(clock) > SETTLED && debris?.has(skin.falls);
-        if (ripe && skin.holds) {
+        if (ripe && !skin.holds) return burst(there);
+        sound.touch(skin.on, hit.force);
+        if (ripe) {
           if (!breaking) skin.shake(clock);
           breaking ??= { hit: there, when: clock + skin.holds };
-        } else if (ripe) burst(there);
-        else if (full) skin.knock(there, clock);
+        } else if (full) skin.knock(there, clock);
       } else {
         el.style.setProperty("--tone", SILVER);
         el.dataset.hit = "";
@@ -262,7 +264,7 @@ export default function CubeHome({ menu, onReady, onLoaded, asleep }: Props) {
     const setOff = () => {
       if (stopped || still || !motion) return;
       last = performance.now();
-      bar.lead(true);
+      bar.lead(true, () => (skin && size.air(clock) > 0 ? skin.on : -1));
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(loop);
     };
@@ -433,7 +435,8 @@ export default function CubeHome({ menu, onReady, onLoaded, asleep }: Props) {
           debris?.dispose();
           debris = null;
         })
-        .then(loaded);
+        .then(loaded)
+        .then(() => (gone ? undefined : sound.load()));
       if (still) return;
 
       window.addEventListener("pointermove", onMove, { passive: true });
@@ -595,7 +598,7 @@ export default function CubeHome({ menu, onReady, onLoaded, asleep }: Props) {
           };
           const label = <span className={s.label}>{name}</span>;
           return href ? (
-            <Link key={name} href={href} aria-haspopup={(film || story) && "dialog"} onClick={onOpen(i, href)} {...shared}>
+            <Link key={name} href={href} aria-haspopup={(phone ? story : film) && "dialog"} onClick={onOpen(i, href)} {...shared}>
               {label}
             </Link>
           ) : (

@@ -1,3 +1,4 @@
+import { sound } from "@/components/sound/play";
 import { createKit, parts } from "./material";
 import { APART, EARS, STAR, SWITCH, ballAt, createRoll } from "./roll";
 import { onPhone } from "./units";
@@ -301,7 +302,10 @@ export function createBlocks(canvas: HTMLCanvasElement) {
       corner = round * pixels;
       shown.fill("");
     },
-    step: roll.step,
+    step(dt: number) {
+      roll.step(dt);
+      if (!roll.still) sound.roll(roll.speed, roll.along);
+    },
     draw() {
       if (!made || !boxes.length) return;
       const { x, y, z } = ballAt(roll.along);

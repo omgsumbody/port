@@ -5,8 +5,10 @@ import { usePathname, useRouter } from "next/navigation";
 import CubeHome from "@/components/home-cube/CubeHome";
 import MenuBar from "@/components/home-cube/MenuBar";
 import { calm, heed, inTurn, quiet } from "@/components/home-cube/calm";
-import type { Menu } from "@/components/home-cube/menu";
+import { FOIL, type Menu } from "@/components/home-cube/menu";
+import { ABOUT, HOME } from "@/components/home-cube/pages";
 import { UNITS } from "@/components/home-cube/units";
+import { sound } from "@/components/sound/play";
 import { JOBS, PORTRAIT } from "./content";
 import { flow } from "./flow";
 
@@ -16,10 +18,8 @@ import { flow } from "./flow";
  * moment that the cube is on its way (flow.ts), whichever way it goes.
  */
 
-export const HOME = "/home-lab";
-export const ABOUT = "/about";
+export { ABOUT, HOME };
 const FADES = 200; // milliseconds for About's text to go
-const FOIL = 0; // what the item of the page we are on is made of (home-cube/skin.ts)
 
 type Shared = {
   /** What a link from one of the two pages to the other does when it is clicked. */
@@ -46,6 +46,11 @@ export default function Stage({ children }: { children: ReactNode }) {
   const pictures = useRef<HTMLImageElement[]>([]); // About's. As long as they are kept, the browser has them at hand
 
   useEffect(() => flow.mount(hostRef.current!, boxRef.current!, first === ABOUT), [first]);
+  useEffect(() => {
+    const end = sound.begin();
+    if (first === ABOUT) flow.opened.then(sound.load); // the home page has it done after everything else there
+    return end;
+  }, [first]);
 
   const go = (e: MouseEvent, to: string) => {
     if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return; // the browser opens it somewhere else
@@ -73,7 +78,7 @@ export default function Stage({ children }: { children: ReactNode }) {
     const bar = menu.current!;
     let gone = false;
     const change = () => {
-      if (!gone) bar.change(0, Infinity, undefined, { as: FOIL });
+      if (!gone) bar.change(0, Infinity, undefined, FOIL);
     };
     if (bar.pills || window.matchMedia("(prefers-reduced-motion: reduce)").matches) change();
     else flow.opened.then(() => quiet(150)).then(() => inTurn(bar.load)).then(change);

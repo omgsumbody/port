@@ -82,14 +82,15 @@ export function createPills(canvas: HTMLCanvasElement, items: { label: HTMLEleme
     first: Promise.any(coming),
     all: Promise.allSettled(coming),
     /**
-     * It is hit, there on the page, and swells up into the next material, but not the one the name is `wearing`. Hit again
-     * while it is up it only wobbles. False if there are no materials yet. `as` is the one it has to be, if that is there.
+     * It swells up into the next material, but not the one the name is `wearing`. While it is up it only wobbles, if it is
+     * hit, there on the page. False if there are no materials yet. `as` is the one it has to be, if that is there.
      */
-    hit(i: number, hit: Hit, now: number, wearing: number, as?: number) {
+    hit(i: number, hit: Hit | undefined, now: number, wearing: number, as?: number) {
       if (!made.some(Boolean)) return false;
       const pill = pills[i];
       const caught = pill.size.air(now) > 0; // on its way back: then it swells up again as what it was
       if (!pill.size.hit(now)) {
+        if (!hit) return true;
         const units = scale / pill.size.at(now);
         pill.knocks = [...pill.knocks, knockFrom(hit, pill.middle + (hit.x - pill.x) * units, PILLS.high / 2 + (hit.y - pill.y) * units, now)].slice(-KNOCKS);
       } else if (!caught) {
@@ -102,6 +103,8 @@ export function createPills(canvas: HTMLCanvasElement, items: { label: HTMLEleme
       return true;
     },
     release: (i: number, now: number) => pills[i].size.release(now),
+    /** What it is made of, in the order of MATERIALS. */
+    on: (i: number) => pills[i].on,
     /** Whether anything on them moves: they swell, go back or wobble, or are of a material that never stands still. */
     moving: (now: number) => pills.some(({ on, size, knocks, moved }) => moved && (made[on]?.flows || knocks.some((k) => now - k.at < 0.5) || !size.steady(now))),
     /** How many times its own size it is, and how far it stands out past its box then, in CSS pixels. */

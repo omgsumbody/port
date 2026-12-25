@@ -2,6 +2,7 @@ import { busy } from "@/components/home-cube/calm";
 import { CUBE, START, type Home } from "@/components/home-cube/CubeHome";
 import { LOGO_POSE } from "@/components/home-cube/cube-shape";
 import { onPhone, textSize, unit, windowSize } from "@/components/home-cube/units";
+import { sound } from "@/components/sound/play";
 import { BEHIND, HEAD, PUSH, WIDE, WORD } from "./measures";
 import { createPlainCube, createWordCube, type Turn, type WordCube } from "./word-cube";
 
@@ -40,6 +41,7 @@ const FULL = 0.985; // how much of its square the word fills
 const PULL = 7; // how hard the page it goes to pulls: it is there after about a second
 const OPENS = 0.8; // seconds for the word to open…
 const CLOSES = 0.4; // …and to close
+const NOTCH = 0.86; // how far it has turned towards the next word when it is heard dropping into place
 const TWINS: Turn[] = [[0, 0, 0, 1], [1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0]]; // opposite sides are alike, so it looks the same turned over like this
 const HANDS_OVER = 0.12; // seconds in which one cube gives way to the other
 
@@ -106,6 +108,7 @@ function createFlow() {
   let open = 0; // how far the word has opened
   let holds = 0; // seconds until it does
   let p = 0; // where About has got to: 0 CREATE, 1 DELIVER, 2 INSPIRE, 3 closed in the middle
+  let place = 0; // the last one of those it was heard at
   let atEnd = false;
   let tilt = { x: 0, y: 0, vx: 0, vy: 0 }; // what the pointer does to it, in degrees
   let held: { x: number; y: number; from: typeof tilt } | null = null;
@@ -223,6 +226,10 @@ function createFlow() {
       p = calmly || open === 0 ? next : p + (next - p) * (1 - Math.exp(-dt * 15));
       if (Math.abs(next - p) < 5e-4) p = next;
       settled = p === next;
+      const last = place;
+      while (p > place + NOTCH) place++;
+      while (p < place - NOTCH) place--;
+      if (place !== last && open === 1) sound.turn(place);
     }
     if (!held) {
       tilt.vx += (-tilt.x * 90 - tilt.vx * 11) * dt;

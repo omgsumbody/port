@@ -1,3 +1,4 @@
+import { sound } from "@/components/sound/play";
 import s from "./about.module.css";
 
 /*
@@ -88,6 +89,7 @@ const TOYS = {
     return {
       async enter() {
         const mine = ++turn;
+        sound.tick(0);
         screen?.remove();
         const on = (screen = add(el, "position:absolute;inset:-.14em -.34em;z-index:4;overflow:hidden;border-radius:.2em;pointer-events:none"));
         while (mine === turn) {
@@ -112,6 +114,7 @@ const TOYS = {
     return {
       async enter() {
         const mine = ++turn;
+        sound.tick(1);
         const { letters } = (parts ??= takeApart(word));
         for (const { style } of letters) [style.textAlign, style.lineHeight] = ["center", "0"];
         for (let n = 0; mine === turn; n++) {
@@ -167,6 +170,7 @@ const TOYS = {
 
     return {
       enter(e) {
+        sound.tick(2);
         clearTimeout(gone);
         plan?.remove();
         if (!parts) {
@@ -230,9 +234,11 @@ const TOYS = {
   copying(el, word) {
     let turn = 0;
     let copies: HTMLElement[] = [];
+    let hush = () => {};
     return {
       async enter() {
         const mine = ++turn;
+        hush = sound.copies();
         const em = emOf(el);
         const wide = el.offsetWidth;
         let x = wide;
@@ -252,6 +258,7 @@ const TOYS = {
       },
       async leave() {
         turn++;
+        hush();
         makeWay(el, 0);
         const old = copies.reverse();
         copies = [];
@@ -309,6 +316,7 @@ const TOYS = {
       },
       async click() {
         const took = Math.round(performance.now() - red);
+        if (red) sound.tick();
         turn++;
         look();
         say(red ? `${took} ms` : "too early");

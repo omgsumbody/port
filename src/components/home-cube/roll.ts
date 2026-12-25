@@ -9,7 +9,7 @@ export const APART = 375.5; // from the middle of one block to the next, in page
 /** A spring: `v` goes after `to`. */
 class Spring {
   to: number;
-  private speed = 0;
+  speed = 0;
   constructor(
     public v: number,
     private pull: number,
@@ -114,8 +114,12 @@ export function createRoll() {
     get still() {
       return still;
     },
+    /** How far the ball is, 0 to 2, and how fast it goes on. */
     get along() {
       return along.v;
+    },
+    get speed() {
+      return along.speed;
     },
     get turn() {
       return turn.v;

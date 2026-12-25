@@ -1,11 +1,12 @@
+import { sound } from "@/components/sound/play";
 import type { Hit } from "./motion";
 import type { Pills } from "./pills";
 
 /*
  * The menu's items and what they turn into. The home page and About share one menu, which stays where it is as one gives way
- * to the other, and also as About scrolls. All places are those on its canvas. At home the cube hits them, and they go back by
- * themselves; on About they do it for the pointer, and the one for the page we are on stays changed. On a phone some of them
- * are behind a burger, and only come out changed.
+ * to the other, and also as About scrolls. All places are those on its canvas. They change as long as they are pointed at. At
+ * home the cube changes them too, and they go back by themselves; pointing at one that it has just hit does nothing to that.
+ * The one for the page we are on stays changed. On a phone some of them are behind a burger, and only come out changed.
  */
 
 export type Box = { left: number; top: number; width: number; height: number };
@@ -14,17 +15,20 @@ export type Menu = ReturnType<typeof createMenu>;
 // Plain colours for the pills, until their materials are there or if they can't be drawn.
 const TONES = ["#ffd84d", "#cdd3da", "#f2542d", "#fba531"];
 const STAYS = TONES[1]; // and for the page we are on, which is silver foil with them
+export const FOIL = 0; // that is the first of them (skin.ts)
 const NOWHERE = { x: -1e5, y: -1e5, half: 1, turn: [0, 0, 0, 1] } as const; // the cube, when there is none to mirror
 
-/** `items` are what the menu's items stand on, each followed by its label; `colours` those of the pills that some of them always have. */
-export function createMenu(canvas: HTMLCanvasElement, items: HTMLElement[], colours: (string | undefined)[], burger: HTMLElement) {
+/** `items` are what the menu's items stand on, each followed by its label; `colours` those of the pills that some of them always have. `knob` switches the sounds. */
+export function createMenu(canvas: HTMLCanvasElement, items: HTMLElement[], colours: (string | undefined)[], burger: HTMLElement, knob: HTMLElement) {
   let pills: Pills | null = null;
   let loading: Promise<void> | null = null;
   let boxes: Box[] = [];
   let clock = 0;
   let tone = 0;
   const until = new Map<number, number>(); // what has changed, and when each goes back
+  const held = new Set<number>(); // what is pointed at, and doesn't go back before that is over
   const wanted: (number | undefined)[] = []; // the material that each has to be, if it does
+  let wearing = () => -1; // the one that the name is made of, which none of them turns into meanwhile
   let led = false; // the home page moves it along with everything else there
   let raf = 0;
   let last = 0;
@@ -36,7 +40,7 @@ export function createMenu(canvas: HTMLCanvasElement, items: HTMLElement[], colo
     return { left: b.left - from.left, top: b.top - from.top, width: b.width, height: b.height };
   };
   const measure = () => (boxes = items.map(boxOf));
-  const release = (i: number) => {
+  const goBack = (i: number) => {
     until.delete(i);
     delete items[i].dataset.hit;
     pills?.release(i, clock);
@@ -44,7 +48,7 @@ export function createMenu(canvas: HTMLCanvasElement, items: HTMLElement[], colo
   };
   const step = (dt: number) => {
     clock += dt;
-    for (const [i, when] of until) if (when <= clock) release(i);
+    for (const [i, when] of until) if (when <= clock && !held.has(i)) goBack(i);
   };
   const loop = (now: number) => {
     raf = 0;
@@ -69,12 +73,13 @@ export function createMenu(canvas: HTMLCanvasElement, items: HTMLElement[], colo
   };
   canvas.addEventListener("webglcontextlost", lost);
 
-  const change = (i: number, seconds: number, hit?: Hit, { wearing = -1, as }: { wearing?: number; as?: number } = {}) => {
+  const change = (i: number, seconds: number, hit?: Hit, as?: number) => {
     until.set(i, clock + seconds); // counted from the last time it was hit
     wanted[i] = as;
-    const { left, top, width } = boxes[i] ?? measure()[i];
-    if (pills?.hit(i, hit ?? { force: 0, x: left + width / 2, y: top, nx: 0, ny: -1 }, clock, wearing, as)) delete items[i].dataset.hit;
-    else if (items[i].dataset.hit === undefined) {
+    if (pills?.hit(i, hit, clock, wearing(), as)) {
+      delete items[i].dataset.hit;
+      if (hit) sound.touch(pills.on(i), hit.force);
+    } else if (items[i].dataset.hit === undefined) {
       items[i].style.setProperty("--tone", as === undefined ? TONES[tone++ % TONES.length] : STAYS);
       items[i].dataset.hit = "";
     }
@@ -83,8 +88,8 @@ export function createMenu(canvas: HTMLCanvasElement, items: HTMLElement[], colo
 
   return {
     measure,
-    /** Null where there is none. */
-    burger: () => (burger.offsetWidth ? boxOf(burger) : null),
+    /** Where the round button beside them is, which nothing changes: on a phone the burger, otherwise the one for the sounds. */
+    button: () => boxOf(burger.offsetWidth ? burger : knob),
     get boxes() {
       return boxes;
     },
@@ -100,20 +105,36 @@ export function createMenu(canvas: HTMLCanvasElement, items: HTMLElement[], colo
           made.resize(measure());
           await made.first;
           // Whatever is a plain pill by now gets its material.
-          items.forEach((el, i) => el.dataset.hit !== undefined && until.has(i) && change(i, until.get(i)! - clock, undefined, { as: wanted[i] }));
+          items.forEach((el, i) => el.dataset.hit !== undefined && until.has(i) && change(i, until.get(i)! - clock, undefined, wanted[i]));
           await made.all;
         })
         .catch(lost);
       return loading;
     },
-    /** For so many seconds an item is changed, from a hit there; `as` says into what, instead of the next material that the name isn't `wearing`. */
+    /** For so many seconds an item is changed, maybe by a hit there; `as` says into what, instead of the next material. */
     change,
-    release: (i: number) => until.has(i) && release(i),
+    release(i: number) {
+      if (until.has(i)) until.set(i, -Infinity);
+      if (until.has(i) && !held.has(i)) goBack(i);
+    },
+    /** From now on it is pointed at, which changes it if nothing has yet. */
+    point(i: number, as?: number) {
+      held.add(i);
+      if (until.has(i)) return;
+      change(i, -Infinity, undefined, as);
+      sound.tick();
+    },
+    /** And now no more. If the cube has hit it, it has until its time is up. */
+    leave(i: number) {
+      held.delete(i);
+      if ((until.get(i) ?? Infinity) <= clock) goBack(i);
+    },
     /** How many times its own size it is, and how far it stands out past its box then, in CSS pixels. */
     grown: (i: number) => pills?.grown(i, clock) ?? { size: 1, swell: 0 },
-    /** From now on whoever calls this moves it, or it does that by itself again. */
-    lead(on: boolean) {
+    /** From now on whoever calls this moves it, and says what the name is `made` of, or it does that by itself again. */
+    lead(on: boolean, made = () => -1) {
       led = on;
+      wearing = made;
       kick();
     },
     step,

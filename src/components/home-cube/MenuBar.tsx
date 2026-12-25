@@ -2,7 +2,8 @@
 
 import { useEffect, useImperativeHandle, useRef, useState, type FocusEvent, type MouseEvent, type PointerEvent, type Ref } from "react";
 import Link from "next/link";
-import { createMenu, type Menu } from "./menu";
+import SoundSwitch from "@/components/sound/SoundSwitch";
+import { createMenu, FOIL, type Menu } from "./menu";
 import { onPhone, px, TEXT, u, unit } from "./units";
 
 /** On a phone those that are `tucked` are behind a burger. */
@@ -19,6 +20,9 @@ const ASIDE = 13.5;
 
 const PILL = "absolute -z-10 rounded-full transition-[opacity,background-color] duration-[900ms] ease-out data-hit:bg-(--tone) data-hit:opacity-100 data-hit:duration-0";
 
+// Its ends can be pointed at too, also while the pill itself is a picture on the canvas.
+const ENDS = "before:absolute before:inset-y-0 before:-inset-x-[calc(var(--u)*17)]";
+
 // Under the burger, one below the other, and only there while it is open. For a finger each is as high as the way to the next.
 const TUCKED =
   "max-md:absolute max-md:top-[calc(var(--nth)*var(--u)*78)] max-md:right-[calc(var(--u)*62+var(--moved))] max-md:h-full max-md:transition-[opacity,visibility] max-md:duration-150 max-md:before:absolute max-md:before:-inset-x-[1.3em] max-md:before:-inset-y-[.6em]";
@@ -26,7 +30,7 @@ const LINE = "absolute left-[calc(var(--u)*9)] h-[calc(var(--u)*2.8)] w-[calc(va
 
 type Props = {
   ref: Ref<Menu | null>;
-  /** The item for the page we are on. At home there is none, and what they turn into is up to the cube; elsewhere they do it as they are pointed at. */
+  /** The item for the page we are on, which stays changed. At home there is none. */
   here?: string;
   /** Out of sight for a while, because something on the page wants all eyes. */
   hushed?: boolean;
@@ -38,13 +42,14 @@ export default function MenuBar({ ref, here, hushed, onGo }: Props) {
   const boxRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const burgerRef = useRef<HTMLButtonElement>(null);
+  const switchRef = useRef<HTMLButtonElement>(null);
   const menu = useRef<Menu>(null);
   const [open, setOpen] = useState(false); // the burger
 
   // Whoever needs it finds it in place: this comes before any effect, and before those of the page around it.
   useImperativeHandle(ref, () => {
     const items = [...boxRef.current!.querySelectorAll<HTMLElement>("[data-solid]")];
-    return (menu.current = createMenu(canvasRef.current!, items, MENU.map(({ pill }) => (pill ? PLAIN : undefined)), burgerRef.current!));
+    return (menu.current = createMenu(canvasRef.current!, items, MENU.map(({ pill }) => (pill ? PLAIN : undefined)), burgerRef.current!, switchRef.current!));
   }, []);
   useEffect(() => {
     const [box, controls] = [boxRef.current!, menu.current!];
@@ -82,12 +87,12 @@ export default function MenuBar({ ref, here, hushed, onGo }: Props) {
     };
   }, [open]);
 
+  // The one for another page of ours turns into what it is there, so it can just stay that when it is clicked.
   const onPoint = (i: number) => (e: PointerEvent | FocusEvent) => {
-    if (!here || MENU[i].href === here || onPhone() || ("pointerType" in e && e.pointerType === "touch")) return;
-    const from = boxRef.current!.getBoundingClientRect();
-    menu.current?.change(i, Infinity, "clientX" in e ? { force: 0.5, x: e.clientX - from.left, y: e.clientY - from.top, nx: 0, ny: -1 } : undefined);
+    if (onPhone() || ("pointerType" in e && e.pointerType === "touch")) return;
+    menu.current?.point(i, MENU[i].away ? undefined : FOIL);
   };
-  const onLeave = (i: number) => () => here && MENU[i].href !== here && !onPhone() && menu.current?.release(i);
+  const onLeave = (i: number) => () => menu.current?.leave(i);
 
   return (
     <>
@@ -96,7 +101,7 @@ export default function MenuBar({ ref, here, hushed, onGo }: Props) {
       <button
         ref={burgerRef}
         type="button"
-        aria-label="LinkedIn and Twitter"
+        aria-label="LinkedIn, Twitter and sound"
         aria-expanded={open}
         inert={hushed}
         onClick={() => setOpen(!open)}
@@ -135,7 +140,7 @@ export default function MenuBar({ ref, here, hushed, onGo }: Props) {
               </>
             );
             const shared = {
-              className: `group pointer-events-auto relative isolate flex items-center rounded-full outline-none ${tucked ? `${TUCKED} ${open ? "" : "max-md:invisible max-md:opacity-0"}` : ""}`,
+              className: `group pointer-events-auto relative isolate flex items-center rounded-full outline-none ${pill ? "" : ENDS} ${tucked ? `${TUCKED} ${open ? "" : "max-md:invisible max-md:opacity-0"}` : ""}`,
               style: pill ? { paddingInline: u(20) } : tucked ? { ["--nth" as string]: i } : undefined,
               onPointerEnter: onPoint(i),
               onPointerLeave: onLeave(i),
@@ -161,6 +166,7 @@ export default function MenuBar({ ref, here, hushed, onGo }: Props) {
               </Link>
             );
           })}
+          <SoundSwitch ref={switchRef} open={open} />
         </nav>
       </div>
     </>
