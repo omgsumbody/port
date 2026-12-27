@@ -1,0 +1,17 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "git": {
+    "deploymentEnabled": {
+      "**": false,
+      "main": true
+    }
+  },
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "port-7e55\\.vercel\\.app" }],
+      "destination": "https://www.harshapeddinti.in/:path*",
+      "permanent": true
+    }
+  ]
+}
