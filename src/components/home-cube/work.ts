@@ -29,6 +29,11 @@ export const WORK: Work[] = [
   {
     name: "Review Settings",
     href: "/review-settings",
+    story: async () => {
+      const [{ REVIEW_STORY }, { loadStoryFonts }] = await Promise.all([import("@/components/review-settings/stories/reviewStory"), import("@/components/review-settings/stories/ReviewStoryScene")]);
+      loadStoryFonts();
+      return REVIEW_STORY;
+    },
     film: {
       // Rendered from src/components/review-settings/card-video by scripts/render-video.mjs. Hosted on Cloudinary, the same file as public/review-settings/review-card.mp4.
       src: "https://res.cloudinary.com/des7zr831/video/upload/v1798225301/review-card_yelr2z.mp4",
@@ -80,6 +85,11 @@ export const WORK: Work[] = [
   {
     name: "Rabbit",
     href: "/rabbit",
+    story: async () => {
+      const [{ RABBIT_STORY }, { loadStoryFonts }] = await Promise.all([import("@/components/rabbit/stories/rabbitStory"), import("@/components/maven/stories/MavenStoryScene")]);
+      loadStoryFonts();
+      return RABBIT_STORY;
+    },
     film: {
       // Rendered from src/components/rabbit/card-video by scripts/render-video.mjs. Hosted on Cloudinary, the same file as public/rabbit/rabbit-card.mp4.
       src: "https://res.cloudinary.com/des7zr831/video/upload/v1798209728/rabbit-card_r5uzdi.mp4",

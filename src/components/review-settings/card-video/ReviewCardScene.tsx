@@ -24,51 +24,51 @@ export const SCENE_H = 480;
 export const SCENE_SECONDS = 15;
 
 // Mesh's colours, taken from the page itself. Where one of its words was too pale to read, it is a shade darker here.
-const UI = "#333333";
-const SOFT = "#666666";
-const LINE = "#E6E9ED";
-const BLUE = "#1565BC";
-const BLUE_DARK = "#104F95";
-const ACTIVE = "#0B3A70";
-const PRESS_BG = "#DCE8F6";
-const HOVER = "#F0F6FD";
-const LIT = "#E6F1FD";
-const GREEN = "#3B7527";
-const GREEN_BAND = "#DBF2D3";
-const WAITING = { backgroundColor: "#D3E2F2", color: "#47627F" };
+export const UI = "#333333";
+export const SOFT = "#666666";
+export const LINE = "#E6E9ED";
+export const BLUE = "#1565BC";
+export const BLUE_DARK = "#104F95";
+export const ACTIVE = "#0B3A70";
+export const PRESS_BG = "#DCE8F6";
+export const HOVER = "#F0F6FD";
+export const LIT = "#E6F1FD";
+export const GREEN = "#3B7527";
+export const GREEN_BAND = "#DBF2D3";
+export const WAITING = { backgroundColor: "#D3E2F2", color: "#47627F" };
 
 // The portfolio's paper and type around the product.
-const PAPER = "#F2F0EB";
-const INK = "#121212";
-const MUTED = "#66635C";
-const SERIF = "var(--font-anthropic-serif), Georgia, serif";
-const SANS = "var(--font-anthropic-sans), var(--font-inter), sans-serif";
+export const PAPER = "#F2F0EB";
+export const INK = "#121212";
+export const MUTED = "#66635C";
+export const SERIF = "var(--font-anthropic-serif), Georgia, serif";
+export const SANS = "var(--font-anthropic-sans), var(--font-inter), sans-serif";
 
-const SHADOW_REST = "0px 1px 2px 0px rgba(16,24,40,0.06), 0px 18px 40px -18px rgba(60,48,20,0.22)";
-const SHADOW_FLOAT = "0px 2px 6px 0px rgba(16,24,40,0.07), 0px 26px 50px -14px rgba(16,24,40,0.3)";
-const SHADOW_POP = "0 0 0 1px rgba(16,24,40,0.06), 0 2px 4px rgba(16,24,40,0.08), 0 16px 36px -6px rgba(16,24,40,0.3), 0 30px 60px -18px rgba(16,24,40,0.24)";
+export const SHADOW_REST = "0px 1px 2px 0px rgba(16,24,40,0.06), 0px 18px 40px -18px rgba(60,48,20,0.22)";
+export const SHADOW_FLOAT = "0px 2px 6px 0px rgba(16,24,40,0.07), 0px 26px 50px -14px rgba(16,24,40,0.3)";
+export const SHADOW_POP = "0 0 0 1px rgba(16,24,40,0.06), 0 2px 4px rgba(16,24,40,0.08), 0 16px 36px -6px rgba(16,24,40,0.3), 0 30px 60px -18px rgba(16,24,40,0.24)";
 
-const CYCLES = [
+export const CYCLES = [
   { when: "Jan 02, 2025 to Jun 30, 2025", users: "Product, Sales, Engineering", more: "Customized settings across", at: "Dec 16, 2025", status: "In-Progress" },
   { when: "Not Assigned", users: "Not Assigned", at: "Jan 03, 2026", status: "Draft" },
   { when: "Jan 02, 2025 to Jun 30, 2025", users: "Product, Sales, Engineering +6", at: "Jun 09, 2025", status: "In-Progress" },
   { when: "Jan 02, 2025 to Jun 30, 2025", users: "Product, Sales, Engineering +6", more: "Customized settings across", at: "Mar 18, 2025", status: "Completed" },
 ];
-const STATUS: Record<string, CSSProperties> = {
+export const STATUS: Record<string, CSSProperties> = {
   "In-Progress": { background: "#FFF1D2", color: "#7D5E00" },
   Draft: { background: "#ECEEF1", color: UI },
   Completed: { background: "#CDEFC4", color: "#1A5724" },
 };
 const PARTS = ["Details", "Reviewees", "Reviewers", "Elements", "Form Filling Experience", "Calibration", "Share Results"];
 const LATER = ["Timelines", "Validation", "Summary"];
-const VIEWS: [team: string, people: number][] = [["Product", 6], ["Engineering", 24], ["Sales", 12]];
-const REVIEWS = ["Self", "Manager", "Peer", "Upward"];
-const OPTIONS = ["Annual 2025 Template", "Bi-Annual 2025 Template", "Manager 2025 Template", "Upward 2025 Template"];
-const INSIDE = "5 Goals • 7 Competencies • 2 Overall QNAs";
+export const VIEWS: [team: string, people: number][] = [["Product", 6], ["Engineering", 24], ["Sales", 12]];
+export const REVIEWS = ["Self", "Manager", "Peer", "Upward"];
+export const OPTIONS = ["Annual 2025 Template", "Bi-Annual 2025 Template", "Manager 2025 Template", "Upward 2025 Template"];
+export const INSIDE = "5 Goals • 7 Competencies • 2 Overall QNAs";
 const GOLD = ["#FFEFD4", "#7D5E00"];
 const ORANGE = ["#FFE7C5", "#96490F"];
 const LEAF = ["#DBF2D3", "#33691F"];
-const GRID: [name: string, colours: string[]][] = [
+export const GRID: [name: string, colours: string[]][] = [
   ["Potential Gem", GOLD],
   ["High Potential", LEAF],
   ["Star", ["#BFE8C6", "#1A5724"]],
@@ -79,7 +79,7 @@ const GRID: [name: string, colours: string[]][] = [
   ["Average", ORANGE],
   ["Solid Performer", GOLD],
 ];
-const PROCESS = [
+export const PROCESS = [
   "Reviews Assignment and Completion by Employees",
   "Calibration by Admins and Manager of Managers",
   "Sharing of Performance Snapshot",
@@ -296,19 +296,19 @@ export default function ReviewCardScene() {
 // ---------------------------------------------------------------------------------------------
 // The product, at Mesh's own sizes. The scene scales it.
 
-function Icon({ size = 16, width = 1.8, children, style }: { size?: number; width?: number; children: ReactNode; style?: CSSProperties }) {
+export function Icon({ size = 16, width = 1.8, children, style }: { size?: number; width?: number; children: ReactNode; style?: CSSProperties }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" style={{ display: "block", flex: "none", ...style }}>
       {children}
     </svg>
   );
 }
-const Down = ({ up = false }: { up?: boolean }) => (
+export const Down = ({ up = false }: { up?: boolean }) => (
   <Icon size={14} width={2.4}>
     <path d={up ? "m6 15 6-6 6 6" : "m6 9 6 6 6-6"} />
   </Icon>
 );
-const Info = () => (
+export const Info = () => (
   <Icon size={15} style={{ color: SOFT }}>
     <circle cx="12" cy="12" r="9.5" />
     <path d="M12 11v5.5M12 7.6v.1" />
@@ -381,7 +381,7 @@ function Dot({ size, color = "#8A8F96", name }: { size: number; color?: string; 
     </span>
   );
 }
-function Tick({ size = 16 }: { size?: number }) {
+export function Tick({ size = 16 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 16 16" style={{ display: "block" }}>
       <circle cx="8" cy="8" r="7.5" fill={GREEN} />
@@ -421,7 +421,7 @@ function Menu() {
   );
 }
 
-function Section({ name, icon, title, says, children }: { name: string; icon: ReactNode; title: string; says: string; children: ReactNode }) {
+export function Section({ name, icon, title, says, children }: { name: string; icon: ReactNode; title: string; says: string; children: ReactNode }) {
   return (
     <div className={`rs-${name}`} style={{ position: "relative", zIndex: 0, padding: "0 16px 14px", borderRadius: 8, background: "#FFFFFF", boxShadow: SHADOW_FLOAT }}>
       <div style={{ height: 57, display: "flex", alignItems: "center", gap: 12, borderBottom: `1px solid ${LINE}` }}>
@@ -438,7 +438,7 @@ function Section({ name, icon, title, says, children }: { name: string; icon: Re
   );
 }
 
-function Radio({ on = false, children }: { on?: boolean; children: ReactNode }) {
+export function Radio({ on = false, children }: { on?: boolean; children: ReactNode }) {
   return (
     <span style={{ display: "flex", alignItems: "center", gap: 12 }}>
       <span style={{ flex: "none", width: 18, height: 18, borderRadius: "50%", border: `2px solid ${on ? BLUE : "#4D4D4D"}`, display: "flex", alignItems: "center", justifyContent: "center" }}>
@@ -520,7 +520,7 @@ function Reviewees() {
   );
 }
 
-const MeshMark = () => (
+export const MeshMark = () => (
   // eslint-disable-next-line @next/next/no-img-element
   <img src="/maven/mesh-mark.svg" alt="" width={18} height={18} style={{ display: "block", flex: "none" }} />
 );
