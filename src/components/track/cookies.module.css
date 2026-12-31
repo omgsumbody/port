@@ -1,0 +1,96 @@
+/*
+ * The question about cookies. It stands in the margin beside the column, at its foot, where there is never anything else, in
+ * the size of a small label. An em is that size. --u is the home page's unit (home-cube/units.ts).
+ */
+.cookies {
+  display: flex;
+  position: fixed;
+  bottom: calc(var(--u) * 62);
+  left: calc(var(--u) * 105);
+  z-index: 24; /* over the text and the cube, under the menu */
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6em 0.5em;
+  width: min(29em, calc(50vw - 23em - var(--u) * 105)); /* the column begins 20em left of the middle */
+  padding-top: 1.5em;
+  background: linear-gradient(rgb(255 255 255 / 0), #fff 1.5em); /* in a low window the names of the parts come down this far */
+  font-family: var(--font-inter), sans-serif;
+  font-size: calc(clamp(14px, calc(var(--u) * 25), 34px) * 0.8125);
+  line-height: 1.55;
+  letter-spacing: -0.003em;
+  color: rgb(0 0 0 / 0.7);
+  transition: opacity 0.4s ease-out 1.5s, visibility 0s 1.5s; /* the page has them to itself first */
+}
+.cookies[inert] {
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.2s ease-out, visibility 0s 0.2s;
+}
+.cookies b,
+.cookies a,
+.cookies button {
+  font-weight: 600;
+  color: rgb(0 0 0 / 0.85);
+}
+.cookies b {
+  margin-right: 0.4em;
+}
+.cookies div {
+  display: flex;
+  gap: 0.5em;
+}
+.cookies p {
+  flex-basis: 100%;
+  text-wrap: pretty;
+}
+.cookies svg {
+  display: inline;
+  margin-left: 0.15em;
+  vertical-align: -0.08em;
+}
+
+/* Both answers look the same. */
+.cookies button {
+  position: relative;
+  padding: 0.25em 1em;
+  border-radius: 99px;
+  background: #ededed;
+  cursor: pointer;
+  transition: background-color 0.2s ease-out;
+}
+.cookies button:hover {
+  background: #dedede;
+}
+.cookies :is(a, button):focus-visible {
+  border-radius: 99px;
+  outline: 2px solid #1b2330;
+  outline-offset: 2px;
+}
+
+/* Without a margin that wide it lies at the foot of the window, on white, and begins where the text does. */
+@media (width < 62rem) {
+  .cookies {
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: auto;
+    padding: 2.8em max(calc(var(--u) * 37), calc(50vw - 20em)) max(1.6em, env(safe-area-inset-bottom));
+    background: linear-gradient(rgb(255 255 255 / 0), #fff 2em);
+  }
+  .cookies b {
+    margin-right: auto;
+  }
+  .cookies button {
+    padding: 0.45em 1.4em;
+  }
+  /* The end of the page can still be scrolled clear of it. */
+  .cookies:not([inert]) ~ main {
+    margin-bottom: 8em;
+  }
+  /* As much room as a finger needs. */
+  .cookies button::before {
+    content: "";
+    position: absolute;
+    inset: -0.5em -0.25em;
+  }
+}

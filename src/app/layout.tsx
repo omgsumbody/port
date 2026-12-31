@@ -3,6 +3,7 @@ import { Inter } from "next/font/google";
 import localFont from "next/font/local";
 import "./globals.css";
 import ViewportGate from "@/components/ViewportGate";
+import Visits from "@/components/track/Visits";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -124,6 +125,7 @@ export default function RootLayout({
     <html lang="en">
       <body className={`${inter.variable} ${anthropicSerif.variable} ${anthropicSans.variable} ${perfectlyNineties.variable} font-sans antialiased text-[#3D495A] bg-white`}>
         <ViewportGate>{children}</ViewportGate>
+        <Visits />
       </body>
     </html>
   );

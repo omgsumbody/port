@@ -130,6 +130,8 @@ export type StoryPlayerProps = {
   onClose: () => void;
   /** Called whenever a different story starts showing. */
   onStoryChange?: (storyId: string) => void;
+  /** Called whenever a slide starts showing. The first is 1. It has to stay the same function. */
+  onSlide?: (storyId: string, nth: number) => void;
   /** Where focus goes back to after closing, usually the circle that opened it. */
   returnFocusTo?: HTMLElement | null;
   /** URL search param that names the open story. */
@@ -147,6 +149,7 @@ export default function StoryPlayer({
   footer,
   onClose,
   onStoryChange,
+  onSlide,
   returnFocusTo,
   param = "story",
   label = "Stories",
@@ -599,7 +602,8 @@ export default function StoryPlayer({
   useEffect(() => {
     const s = stories[index];
     markSeen(s.id, slide, s.slides.length);
-  }, [index, slide, stories]);
+    onSlide?.(s.id, slide + 1);
+  }, [index, slide, stories, onSlide]);
 
   // A slide's clock waits for its images; the next slide's images load in the background.
   useEffect(() => {

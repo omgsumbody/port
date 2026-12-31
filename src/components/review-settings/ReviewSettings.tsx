@@ -26,7 +26,7 @@ const PARTS = [
 
 export default function ReviewSettings() {
   return (
-    <Case parts={PARTS}>
+    <Case title="Review Settings" parts={PARTS}>
       <OverviewPart />
       <ChallengePart />
       <GoalsPart />

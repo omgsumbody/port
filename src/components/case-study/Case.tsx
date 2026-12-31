@@ -5,6 +5,8 @@ import { useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { leave } from "@/components/home-cube/leave";
 import { HOME } from "@/components/home-cube/pages";
 import { UNITS } from "@/components/home-cube/units";
+import Cookies from "@/components/track/Cookies";
+import { useReading } from "@/components/track/reading";
 import s from "./case.module.css";
 import { BackIcon } from "./icons";
 import { still, useReached } from "./watch";
@@ -16,7 +18,7 @@ type Name = { id: string; name: string };
 export type Names = Name & { subs?: Name[] };
 
 /** The page around a case study: the way back home, the names of its parts, and the parts themselves. */
-export default function Case({ parts, children }: { parts: Names[]; children: ReactNode }) {
+export default function Case({ title, parts, children }: { title: string; parts: Names[]; children: ReactNode }) {
   const router = useRouter();
   const mainRef = useRef<HTMLElement>(null);
   const part = useReached(mainRef, "[data-part]", 0.4);
@@ -24,6 +26,7 @@ export default function Case({ parts, children }: { parts: Names[]; children: Re
   const [aim, setAim] = useState<string | null>(null); // the name that was pressed, until the page has got there
   const at = aim ? parts.findIndex(({ id, subs }) => id === aim || subs?.some((one) => one.id === aim)) : part;
   const under = aim ?? parts.flatMap(({ subs = [] }) => subs)[sub]?.id;
+  useReading(title, mainRef, parts, aim);
 
   const back = (e: MouseEvent) => {
     if (elsewhere(e)) return;
@@ -54,7 +57,8 @@ export default function Case({ parts, children }: { parts: Names[]; children: Re
   );
 
   return (
-    <div className={`${UNITS} ${s.case}`}>
+    <div className={`${UNITS} ${s.case}`} data-clarity-unmask="true">
+      <Cookies />
       <a href={HOME} className={s.home} aria-label="Back to the home page" onClick={back} onPointerEnter={() => router.prefetch(HOME)}>
         <BackIcon />
         {/* eslint-disable-next-line @next/next/no-img-element */}

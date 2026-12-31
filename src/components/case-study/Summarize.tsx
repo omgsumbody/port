@@ -45,7 +45,7 @@ export default function Summarize({ title, first, sub, note, short, children }: 
     <div>
       <div className={s.title}>
         <Head>{title}</Head>
-        <button type="button" className={s.tool} aria-pressed={brief} onClick={() => setBrief(!brief)}>
+        <button type="button" className={s.tool} data-does="summarize" aria-pressed={brief} onClick={() => setBrief(!brief)}>
           <StarIcon />
           <span className="min-w-[5.35em] text-left">{brief ? "Elaborate" : "Summarize"}</span>
         </button>

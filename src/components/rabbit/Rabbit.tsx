@@ -43,7 +43,7 @@ const PARTS = [
 
 export default function Rabbit() {
   return (
-    <Case parts={PARTS}>
+    <Case title="Rabbit" parts={PARTS}>
       <Overview />
       <Architecture />
       <Governance />

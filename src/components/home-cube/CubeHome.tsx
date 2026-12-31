@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { sound } from "@/components/sound/play";
 import { preloadImage } from "@/components/stories/preload";
+import { count } from "@/components/track/track";
 import { isIntroPlaying, onIntroReveal, setHeroReady } from "@/lib/boot";
 import type HomeStory from "./HomeStory";
 import { MENU } from "./MenuBar";
@@ -541,6 +542,7 @@ export default function CubeHome({ menu, onReady, onLoaded, asleep }: Props) {
   /** A block opens: into its story or its film, or it leads to its page. */
   const onOpen = (i: number, href: string) => async (e: MouseEvent<HTMLElement>) => {
     const block = e.currentTarget;
+    count(`/home/pressed/${WORK[i].name}`);
     if (onPhone() && WORK[i].story) {
       if (!plain(e)) return;
       const it = await load(i).catch(() => null);
@@ -629,7 +631,10 @@ export default function CubeHome({ menu, onReady, onLoaded, asleep }: Props) {
               }}
               {...{ name, href, film, page }}
               place={i}
-              onLeave={onLeave(href)}
+              onLeave={(e) => {
+                count(`/home/read-full-case-study/${name}`);
+                onLeave(href)(e);
+              }}
             />
           ),
       )}

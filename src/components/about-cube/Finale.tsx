@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { track } from "@/components/track/track";
 import { flow } from "./flow";
 import { useStage } from "./Stage";
 
@@ -29,6 +30,10 @@ export default function Finale({ on }: { on: boolean }) {
   const signRef = useRef<SVGSVGElement>(null);
   const { hush } = useStage();
   const watching = state === "stare" || state === "grey";
+  useEffect(() => {
+    if (state === "stare") track("About cube played");
+    if (state === "end") track("About cube watched to the end");
+  }, [state]);
   if (!on && state !== "idle") {
     setState("idle");
     setWord("");

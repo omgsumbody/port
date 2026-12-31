@@ -18,7 +18,7 @@ const PARTS = [
 /** Maven, the case study of Mesh.ai's co-pilot for performance reviews. */
 export default function MavenCase() {
   return (
-    <Case parts={PARTS}>
+    <Case title="Maven" parts={PARTS}>
       <SummaryPart />
       <FlowsPart />
       <StoryPart />

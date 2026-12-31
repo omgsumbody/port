@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { preconnect } from "react-dom";
 import { onPhone, textSize } from "@/components/home-cube/units";
+import { track } from "@/components/track/track";
 import s from "./about.module.css";
 import { LATELY } from "./content";
 import { PUSH, WIDE, WORD } from "./measures";
@@ -12,6 +13,7 @@ const TALL = 152;
 const NARROW = 280;
 const BROAD = 340;
 const LANDS = 650; // milliseconds until it is in its place. It loads after that, because whatever moves meanwhile would stutter
+const MEANT = 1500; // whoever has it open for that long wanted to see it
 const WAITS = 700; // and how long it stays when the pointer leaves its line, which may be on its way to it
 
 const mouse = (e: PointerEvent) => e.pointerType !== "touch";
@@ -39,6 +41,12 @@ export default function Lately() {
     window.clearTimeout(timer.current);
     setOpen(false);
   };
+
+  useEffect(() => {
+    if (!open) return;
+    const meant = window.setTimeout(() => track("About opened the song"), MEANT);
+    return () => window.clearTimeout(meant);
+  }, [open]);
 
   // They stand right of the column, as far from it as the cube is on the left if there is room, on a phone above the lines.
   useEffect(() => {

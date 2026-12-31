@@ -2,6 +2,8 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { TEXT, textSize } from "@/components/home-cube/units";
+import Cookies from "@/components/track/Cookies";
+import { track } from "@/components/track/track";
 import { isBooted } from "@/lib/boot";
 import s from "./about.module.css";
 import { JOBS, LATELY, PORTRAIT } from "./content";
@@ -30,6 +32,7 @@ const MEASURES: CSSProperties = {
   ["--push" as string]: `${PUSH}em`,
 };
 const STAND_IN = "pointer-events-none in-data-drawn:invisible";
+const STAYS = 700; // milliseconds on a word until it has been played with
 const QUIET = 140; // milliseconds without scrolling until the text takes the pointer again
 
 /** Lines, broken where the browser would break them at this width anyway: so a word that opens up never breaks them anew. */
@@ -45,8 +48,17 @@ const lines = (...all: ReactNode[]) =>
 function Toy({ does, children }: { does: ToyName; children: string }) {
   const ref = useRef<HTMLSpanElement>(null);
   useEffect(() => play(ref.current!, does), [does]);
+  // It counts for whoever stays, and not for a pointer on its way to something else.
+  const timer = useRef(0);
+  const tried = () => track(`About played with ${children}`);
+  const comes = () => {
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(tried, STAYS);
+  };
+  const goes = () => window.clearTimeout(timer.current);
+  useEffect(() => goes, []);
   return (
-    <span ref={ref} className={s.toy}>
+    <span ref={ref} className={s.toy} onPointerEnter={(e) => e.pointerType === "mouse" && comes()} onPointerLeave={goes} onClick={tried}>
       <span>{children}</span>
     </span>
   );
@@ -112,6 +124,22 @@ export default function AboutPage() {
     };
   }, []);
 
+  // How far down they get is counted.
+  useEffect(() => {
+    const parts = [...pageRef.current!.querySelectorAll("section[aria-label]")].slice(0, 3);
+    const watch = new IntersectionObserver(
+      (all) => {
+        for (const { isIntersecting, target } of all) if (isIntersecting) track(`About got to ${parts.indexOf(target) + 1} ${target.getAttribute("aria-label")}`);
+      },
+      { rootMargin: "0px 0px -50% 0px" },
+    );
+    for (const part of parts) watch.observe(part);
+    return () => watch.disconnect();
+  }, []);
+  useEffect(() => {
+    if (end) track("About got to 4 The cube");
+  }, [end]);
+
   // While the page moves, a clear pane lies over the text. To switch the pointer off on the text itself would make the browser
   // look at it anew, and it would fall a frame behind the scroll. While something is selected the pane would be in the way.
   useEffect(() => {
@@ -143,6 +171,7 @@ export default function AboutPage() {
 
   return (
     <main ref={pageRef} data-drawn={arrives ? "" : undefined} className={s.page} style={MEASURES}>
+      <Cookies hushed={hushed} />
       <div className={s.top} />
       <div aria-hidden className={s.warm}>
         <img src={JOBS[0].logo} alt="" width={200} height={200} className={s.logo} />

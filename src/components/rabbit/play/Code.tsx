@@ -87,7 +87,7 @@ export default function Code() {
               </button>
             ))}
           </div>
-          <div className={r.stage}>
+          <div className={r.stage} data-clarity-mask="true">
             <Shown part={part} is={now} says={words[at]} />
           </div>
           <dl className={r.choices}>
