@@ -16,6 +16,8 @@
  *          that the last picture is as sharp as the first and a loop has no seam)
  *          --quality 24 (instead of --bitrate: every picture is as good as the others, however much moves in it.
  *          Pale areas leave no traces behind any more. Lower is better and bigger, 24 is about 0.75 MB a second)
+ *          --pictures png (jpeg: the pictures go to the encoder without a loss, for flat colours and fine lines)
+ *          --parts 4 (1: so many browsers at the same time, each takes its share of the film)
  */
 import { spawn } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -29,7 +31,7 @@ const opt = (name, fallback) => {
 };
 const URL_ = opt("url", "http://localhost:3000/render/maven-card");
 const OUT = opt("out", "public/maven/maven-card.mp4");
-const POSTER = opt("poster", "public/maven/maven-card-poster.webp");
+const POSTER = opt("poster", OUT.replace(/(\.\w+)?$/, "-poster.webp")); // beside the film, under its name
 const FPS = Number(opt("fps", 30));
 const SCALE = Number(opt("scale", 2.5));
 const BITRATE = Number(opt("bitrate", 6_000_000));
@@ -37,6 +39,9 @@ const QUALITY = opt("quality", ""); // the quantizer of H.264, 0 to 51
 const KEYS = opt("keys", "").split(",").filter(Boolean).map((s) => Math.round(Number(s) * FPS));
 const STILLS = opt("stills", "");
 const STILLS_DIR = opt("stills-dir", "render-stills");
+const PICTURES = opt("pictures", "jpeg");
+const PARTS = Number(opt("parts", 1));
+const [SHARE, INTO] = [opt("share", ""), opt("into", "")]; // "1/4", the second of four, and where to leave it: that is how the script starts itself for --parts
 const SECONDS = opt("seconds", ""); // render only the first N seconds, for a quick test
 // Read the video back in small pieces: very large DevTools messages get dropped without an error.
 const PART = 512 * 1024;
@@ -51,6 +56,24 @@ const CHROME =
 if (!CHROME) throw new Error("No Chrome found; pass --chrome <path>");
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+if (PARTS > 1 && !SHARE && !STILLS) {
+  const folder = mkdtempSync(join(tmpdir(), "render-parts-"));
+  try {
+    save(
+      await Promise.all(
+        Array.from({ length: PARTS }, (_, i) => {
+          const file = join(folder, String(i));
+          const child = spawn(process.execPath, [process.argv[1], "--share", `${i}/${PARTS}`, "--into", file, ...argv], { stdio: ["ignore", i ? "ignore" : "inherit", "inherit"] });
+          return new Promise((resolve, reject) => child.on("exit", (code) => (code ? reject(new Error(`Part ${i + 1} of ${PARTS} failed`)) : resolve({ ...JSON.parse(readFileSync(`${file}.json`, "utf8")), data: readFileSync(file) }))));
+        }),
+      ),
+    );
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
+  }
+  process.exit(0);
+}
 
 // ---- Chrome over the DevTools protocol ----
 const profile = mkdtempSync(join(tmpdir(), "render-video-"));
@@ -123,12 +146,19 @@ const evaluate = async (expression) => {
   return r.result.value;
 };
 
-const done = () => {
+const done = async () => {
   try {
     ws.close();
   } catch {}
+  const closed = new Promise((resolve) => chrome.once("exit", resolve));
   chrome.kill();
-  setTimeout(() => rmSync(profile, { recursive: true, force: true }), 500);
+  await Promise.race([closed, sleep(5000)]);
+  // Chrome's helpers hold on to its folder a little longer. A folder that stays behind is no reason to lose the film.
+  try {
+    rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+  } catch (error) {
+    console.warn(`Left behind: ${profile} (${error.code})`);
+  }
 };
 
 try {
@@ -149,7 +179,7 @@ try {
 
   const shoot = async (t, format = "jpeg", quality = 95) => {
     await evaluate(`window.__scene.seek(${t})`);
-    const { data } = await send("Page.captureScreenshot", { format, quality, captureBeyondViewport: false, optimizeForSpeed: false });
+    const { data } = await send("Page.captureScreenshot", { format, ...(format === "jpeg" && { quality }), captureBeyondViewport: false, optimizeForSpeed: format === "png" }); // without a loss it is then only bigger
     return data;
   };
 
@@ -162,8 +192,12 @@ try {
     }
   } else {
     // ---- Encode in the page with WebCodecs ----
-    const frames = Math.round((SECONDS ? Math.min(Number(SECONDS), scene.seconds) : scene.seconds) * FPS);
-    const codec = W * H > 1920 * 1088 ? "avc1.640032" : "avc1.640028"; // High profile, level 5.0 or 4.0
+    const whole = Math.round((SECONDS ? Math.min(Number(SECONDS), scene.seconds) : scene.seconds) * FPS);
+    const [part, of] = (SHARE || "0/1").split("/").map(Number);
+    const first = Math.round((whole * part) / of);
+    const frames = Math.round((whole * (part + 1)) / of) - first;
+    const blocks = Math.ceil(W / 16) * Math.ceil(H / 16); // the levels of H.264 go by these, and by how many there are a second
+    const codec = blocks * FPS > 589_824 ? "avc1.640033" : blocks > 8192 || blocks * FPS > 245_760 ? "avc1.640032" : "avc1.640028"; // High profile, level 5.1, 5.0 or 4.0
     await evaluate(`(() => {
       const fps = ${FPS};
       const out = (window.__out = { chunks: [], desc: null, colorSpace: null, error: null });
@@ -182,12 +216,41 @@ try {
         error: (e) => (out.error = String(e)),
       }));
       // Software (OpenH264): the hardware encoder can stall in headless Chrome. Only that one can keep to a quality, though.
-      enc.configure({ codec: "${codec}", width: ${W}, height: ${H}, framerate: fps, latencyMode: "quality", avc: { format: "avc" }, ...${JSON.stringify(QUALITY ? { bitrateMode: "quantizer" } : { bitrateMode: "variable", bitrate: BITRATE, hardwareAcceleration: "prefer-software" })} });
-      const toBlob = (b64) => new Blob([Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))], { type: "image/jpeg" });
+      // Beyond 1080p it does so for 30 pictures a second. What it is told makes no difference then: the size of a picture
+      // comes from the quality alone, and when it is shown is written in the file.
+      enc.configure({ codec: "${codec}", width: ${W}, height: ${H}, framerate: ${QUALITY && W * H > 1920 * 1088 ? "Math.min(fps, 30)" : "fps"}, latencyMode: "quality", avc: { format: "avc" }, ...${JSON.stringify(QUALITY ? { bitrateMode: "quantizer" } : { bitrateMode: "variable", bitrate: BITRATE, hardwareAcceleration: "prefer-software" })} });
+      const toBlob = (b64) => new Blob([Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))], { type: "image/${PICTURES}" });
+      // The encoder uses the full range of brightness and notes it in the file. Players that pass over the note get pale
+      // colours wrong, so the pictures are brought into the standard range before, and the note is changed after (standardRange).
+      const standard = (() => {
+        const canvas = new OffscreenCanvas(${W}, ${H});
+        const gl = canvas.getContext("webgl2", { alpha: false, antialias: false, preserveDrawingBuffer: true });
+        const program = gl.createProgram();
+        for (const [type, source] of [
+          [gl.VERTEX_SHADER, "out vec2 v; void main() { v = vec2(gl_VertexID == 1 ? 2. : 0., gl_VertexID == 2 ? 2. : 0.); gl_Position = vec4(v * 2. - 1., 0., 1.); v.y = 1. - v.y; }"],
+          [gl.FRAGMENT_SHADER, "uniform sampler2D t; in vec2 v; out vec4 o; void main() { vec3 c = texture(t, v).rgb; float y = dot(c, vec3(.2126, .7152, .0722)); o = vec4(16. / 255. + (219. / 255.) * (y + (224. / 219.) * (c - y)), 1.); }"],
+        ]) {
+          const shader = gl.createShader(type);
+          gl.shaderSource(shader, "#version 300 es\\nprecision highp float;" + source);
+          gl.compileShader(shader);
+          gl.attachShader(program, shader);
+        }
+        gl.linkProgram(program);
+        gl.useProgram(program);
+        gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+        for (const name of ["TEXTURE_MIN_FILTER", "TEXTURE_MAG_FILTER"]) gl.texParameteri(gl.TEXTURE_2D, gl[name], gl.NEAREST);
+        for (const name of ["TEXTURE_WRAP_S", "TEXTURE_WRAP_T"]) gl.texParameteri(gl.TEXTURE_2D, gl[name], gl.CLAMP_TO_EDGE);
+        gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
+        return (picture) => {
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, picture);
+          gl.drawArrays(gl.TRIANGLES, 0, 3);
+          return canvas;
+        };
+      })();
       window.__encodeFrame = async (b64, i) => {
         const bmp = await createImageBitmap(toBlob(b64));
-        const frame = new VideoFrame(bmp, { timestamp: Math.round((i * 1e6) / fps), duration: Math.round(1e6 / fps) });
-        enc.encode(frame, { keyFrame: i % (fps * 3) === 0 || ${JSON.stringify(KEYS)}.includes(i)${QUALITY ? `, avc: { quantizer: ${Number(QUALITY)} }` : ""} });
+        const frame = new VideoFrame(standard(bmp), { timestamp: Math.round((i * 1e6) / fps), duration: Math.round(1e6 / fps) });
+        enc.encode(frame, { keyFrame: i === ${first} || i % (fps * 3) === 0 || ${JSON.stringify(KEYS)}.includes(i)${QUALITY ? `, avc: { quantizer: ${Number(QUALITY)} }` : ""} });
         frame.close();
         bmp.close();
         const deadline = Date.now() + 20000;
@@ -230,8 +293,8 @@ try {
 
     const started = Date.now();
     let last = "";
-    for (let i = 0; i < frames; i++) {
-      const data = await shoot(i / FPS, "jpeg", 96);
+    for (let i = first; i < first + frames; i++) {
+      const data = await shoot(i / FPS, PICTURES, 96);
       last = data;
       if (i === 0) {
         mkdirSync(dirname(POSTER), { recursive: true });
@@ -239,12 +302,12 @@ try {
       }
       const err = await evaluate(`window.__encodeFrame(${JSON.stringify(data)}, ${i})`);
       if (err) throw new Error(err);
-      if (i % 15 === 0 || i === frames - 1) console.log(`frame ${i + 1}/${frames}  ${((Date.now() - started) / 1000).toFixed(1)}s`);
+      if ((i - first) % (FPS * 2) === 0 || i === first + frames - 1) console.log(`frame ${i - first + 1}/${frames}  ${((Date.now() - started) / 1000).toFixed(1)}s`);
     }
     // The encoder holds the newest frame or two back. Spare copies of the last frame push the
     // real ones out (they are dropped), and the waiting happens here, not in the page.
     for (let k = 0; k < 3; k++) {
-      const err = await evaluate(`window.__encodeFrame(${JSON.stringify(last)}, ${frames + k})`);
+      const err = await evaluate(`window.__encodeFrame(${JSON.stringify(last)}, ${first + frames + k})`);
       if (err) throw new Error(err);
     }
     for (let tries = 0; tries < 100; tries++) {
@@ -257,17 +320,77 @@ try {
     const parts = [];
     for (let p = 0; p < info.bytes; p += PART) parts.push(Buffer.from(await evaluate(`window.__part(${p}, ${PART})`), "base64"));
     const data = Buffer.concat(parts);
-    const samples = info.samples.map(([size, key, ts]) => ({ size, key: !!key, ts }));
-    const reordered = samples.some((s, i) => i > 0 && s.ts <= samples[i - 1].ts);
-    if (reordered) throw new Error("The encoder reordered frames (B-frames); this muxer expects none");
-    const mp4 = mux({ data, samples, avcC: Buffer.from(info.desc), width: W, height: H, fps: FPS, colorSpace: info.colorSpace });
-    mkdirSync(dirname(OUT), { recursive: true });
-    writeFileSync(OUT, mp4);
-    console.log(`${OUT}: ${W}x${H}, ${samples.length} frames at ${FPS}fps, ${(mp4.length / 1e6).toFixed(2)} MB, keyframes ${samples.filter((s) => s.key).length}`);
-    console.log(`${POSTER}: poster from frame 0; colour space ${JSON.stringify(info.colorSpace)}`);
+    if (info.samples.some(([, , ts], i) => i > 0 && ts <= info.samples[i - 1][2])) throw new Error("The encoder reordered frames (B-frames); this muxer expects none");
+    if (!info.colorSpace?.fullRange) throw new Error("The encoder uses the standard range by itself: leave out standard() and standardRange()");
+    const result = { samples: info.samples, desc: info.desc, colorSpace: info.colorSpace, width: W, height: H };
+    if (INTO) {
+      writeFileSync(INTO, data);
+      writeFileSync(`${INTO}.json`, JSON.stringify(result));
+    } else save([{ ...result, data }]);
   }
 } finally {
-  done();
+  await done();
+}
+
+/** Puts the parts of the film together and saves it. */
+function save(parts) {
+  const { desc, colorSpace, width, height } = parts[0];
+  if (parts.some((part) => part.desc.join() !== desc.join())) throw new Error("The parts were not encoded alike");
+  const samples = parts.flatMap((part) => part.samples.map(([size, key]) => ({ size, key: !!key })));
+  const mp4 = mux({ data: Buffer.concat(parts.map((part) => part.data)), samples, avcC: standardRange(Buffer.from(desc)), width, height, fps: FPS, colorSpace: { ...colorSpace, fullRange: false } });
+  mkdirSync(dirname(OUT), { recursive: true });
+  writeFileSync(OUT, mp4);
+  console.log(`${OUT}: ${width}x${height}, ${samples.length} frames at ${FPS}fps, ${(mp4.length / 1e6).toFixed(2)} MB, keyframes ${samples.filter((sample) => sample.key).length}`);
+  console.log(`${POSTER}: poster from frame 0`);
+}
+
+/** Takes back the note "full range" in the header of the pictures (the video_full_range_flag in the SPS of H.264). */
+function standardRange(avcC) {
+  const length = avcC.readUInt16BE(6);
+  const bytes = []; // without the bytes that are only there to keep start codes out
+  const at = [];
+  for (let i = 8; i < 8 + length; i++) {
+    if (i > 9 && avcC[i] === 3 && avcC[i - 1] === 0 && avcC[i - 2] === 0) continue;
+    bytes.push(avcC[i]);
+    at.push(i);
+  }
+  let p = 0;
+  const bits = (n) => {
+    let v = 0;
+    for (; n > 0; n--, p++) v = v * 2 + ((bytes[p >> 3] >> (7 - (p & 7))) & 1);
+    return v;
+  };
+  const golomb = () => {
+    let zeros = 0;
+    while (!bits(1) && zeros < 32) zeros++;
+    return 2 ** zeros - 1 + bits(zeros);
+  };
+  bits(32); // the kind of unit, profile, constraints, level
+  golomb();
+  if (golomb() === 3) bits(1); // chroma
+  golomb();
+  golomb();
+  bits(1);
+  if (bits(1)) throw new Error("The header has scaling lists, standardRange() does not know them");
+  golomb();
+  const order = golomb();
+  if (order === 0) golomb();
+  if (order === 1) throw new Error("The header has picture order type 1, standardRange() does not know it");
+  golomb();
+  bits(1);
+  golomb(); // width and height
+  golomb();
+  if (!bits(1)) bits(1);
+  bits(1);
+  if (bits(1)) for (let i = 0; i < 4; i++) golomb(); // cropping
+  if (!bits(1)) throw new Error("The header has no notes on the pictures");
+  if (bits(1) && bits(8) === 255) bits(32); // shape of the pixels
+  if (bits(1)) bits(1);
+  if (!bits(1)) throw new Error("The header says nothing about the colours");
+  bits(3);
+  const changed = Buffer.from(avcC);
+  changed[at[p >> 3]] &= ~(1 << (7 - (p & 7)));
+  return changed;
 }
 
 // ---- A minimal MP4 (ISO BMFF) writer: one H.264 track, moov before mdat so it streams ----

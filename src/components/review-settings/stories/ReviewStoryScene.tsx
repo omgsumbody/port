@@ -9,7 +9,7 @@ import {
 } from "../card-video/ReviewCardScene";
 
 /*
- * The story of Review Settings for the phone version: the film of its popup (card-video/ReviewCardScene.tsx) put together
+ * The story of Review Settings for the phone version: the first film of its popup (card-video/ReviewCardScene.tsx) put together
  * anew for a portrait screen, in three parts as long as Maven's. The player's clock moves them.
  *
  *   1  7.5s. Create New Review Cycle is pressed. Three teams join, all with the same settings.

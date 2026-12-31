@@ -5,7 +5,10 @@ import gsap from "gsap";
 import { useSlideTimeline } from "@/components/stories/clock";
 
 /*
- * The film in the Review Settings popup on the home page. It is made like Maven's (MavenCardSceneV2): pieces of the real
+ * The first film of the Review Settings popup. ReviewFilm.tsx has taken its place there, and this one stays for its pieces:
+ * the phone story (../stories) is built with them.
+ *
+ * It is made like Maven's (MavenCardSceneV2): pieces of the real
  * product on the portfolio's paper, one camera that moves in on every action, and nothing pale to read. Only the light
  * behind it is Mesh's blue, since the rainbow stands for Maven's AI. What it shows is the real Review Design page.
  *
