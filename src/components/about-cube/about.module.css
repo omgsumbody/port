@@ -1,0 +1,407 @@
+/*
+ * About is one column in one size of text, and the cube stands in it. An em is the size of that text wherever you look, and
+ * every gap is a number of its lines. --wide, --push and how big and how far down the word is come from measures.ts.
+ */
+
+.page {
+  --line: 1.6em;
+  --word: var(--word-beside);
+  --head: var(--head-beside);
+  --stand: calc(50vw - var(--wide) / 2 - var(--push)); /* where the word begins */
+  --foot: calc(var(--head) + var(--word)); /* the word's */
+  --cover: 9.48em; /* a big cover, which is as tall as the word */
+  --small: 1.57em; /* and a small one, and the logos */
+
+  position: relative;
+  padding-top: calc(var(--head) - 0.09em);
+  line-height: var(--line);
+  letter-spacing: -0.003em;
+  color: rgb(0 0 0 / 0.7);
+}
+.page b,
+.page h1 {
+  font-weight: 600;
+  color: rgb(0 0 0 / 0.85);
+}
+/* Without its scrollbar the page is as wide as the home page, so the menu doesn't move from one to the other, and both margins are the same. */
+html:has(.page) {
+  scrollbar-width: none;
+}
+
+/* ─── The column ─── */
+
+.part {
+  width: var(--wide);
+  margin-left: calc(50vw - var(--wide) / 2);
+  padding-bottom: calc(var(--line) * 12);
+}
+.part > * + * {
+  margin-top: var(--line);
+}
+.part > .apart {
+  margin-top: calc(var(--line) * 2);
+}
+.line {
+  display: block;
+  position: relative;
+  white-space: nowrap;
+}
+.line:hover {
+  z-index: 5;
+}
+
+/* Beside the cube from the start, as tall as its word: the photo's top and the last line's foot are level with it. */
+.part > .who {
+  width: max-content;
+  margin: 0 0 0 var(--push);
+}
+.who img {
+  width: calc(var(--cover) / 2);
+  height: calc(var(--cover) / 2);
+  margin: 0.07em 0 0.44em;
+}
+.part > .who + * {
+  margin-top: calc(var(--line) * 2 - 0.45em);
+}
+
+/*
+ * What comes up below the cube makes room for it: it moves over as one piece on its last eight lines, once, and keeps that
+ * place from then on. The browser itself ties this to the scroll, so the two can't drift apart by a frame, nothing springs or
+ * settles, and when the page stops, everything stops. AboutPage.tsx gives the same soft path in whole pixels, --over and --path,
+ * so that the letters are sharp wherever a block comes to rest.
+ *
+ * Where the browser can't do that, and for whoever wants less motion, everything stands beside the cube from the start.
+ */
+.moves {
+  transform: translateX(var(--push));
+}
+.stays,
+.moves {
+  will-change: transform;
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .moves {
+      --long: calc(var(--line) * 8);
+      --from: calc(100dvh - var(--foot) - var(--long)); /* how far it has come up by then */
+      transform: none;
+      animation: make-room 1s var(--path, cubic-bezier(0.333, 0, 0.667, 1)) both;
+      animation-timeline: view();
+      animation-range: cover var(--from) cover calc(var(--from) + var(--long) / 0.8); /* at the word's foot it has done 80 % of the way */
+    }
+    /* The first two are closer than that when the page opens. */
+    .who + .moves {
+      --long: calc(var(--line) * 2 - 0.45em);
+      animation-range: cover var(--from) cover calc(var(--from) + var(--long) / 0.65);
+    }
+    .who + .moves + .moves {
+      --long: calc(var(--line) * 5);
+    }
+  }
+}
+@keyframes make-room {
+  to {
+    transform: translateX(var(--over, var(--push)));
+  }
+}
+
+/* ─── Work ─── */
+
+.job {
+  display: flex;
+  align-items: center;
+  height: calc(var(--line) * 1.5);
+}
+.logo {
+  width: var(--small);
+  height: var(--small);
+  margin-right: 0.73em;
+  border-radius: 0.38em;
+}
+.job span {
+  flex: 1;
+}
+.job b {
+  margin-right: 0.3em;
+}
+
+/* ─── Lately ─── */
+
+/* Pointed at, a cover leaves its line and stands beside the column (Lately.tsx), as tall as the three lines together. */
+.lately {
+  line-height: calc(var(--line) * 2);
+}
+.row {
+  cursor: default;
+}
+.cover {
+  --round: calc(var(--shape, 1) * var(--shape, 1)); /* a book has sharper corners */
+
+  display: inline-block;
+  position: relative;
+  width: calc(var(--small) * var(--shape, 1));
+  height: var(--small);
+  margin: 0 0.4em 0 0.2em;
+  vertical-align: -0.5em;
+}
+.picture,
+.player {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+}
+.picture {
+  width: calc(var(--cover) * var(--shape, 1));
+  height: var(--cover);
+  border-radius: calc(var(--round) * 2.3em);
+  transform: scale(0.1656); /* small / big */
+  transition: transform 0.32s cubic-bezier(0.4, 0.1, 0.3, 1), border-radius 0.32s;
+}
+.row:hover .picture {
+  border-radius: calc(var(--round) * 0.63em);
+  transform: translate(var(--dx), var(--dy));
+  transition: transform 0.42s cubic-bezier(0.3, 1.2, 0.45, 1) 0.07s, border-radius 0.42s 0.07s;
+}
+
+/*
+ * The song has Spotify's player instead. Folded up it is a square with a play button on it. That comes out like a cover, opens
+ * to the right, and the button goes to where the player has its own. Then the player is shown, as it is and with nothing over it.
+ */
+.player {
+  width: var(--w, 300px);
+  height: 152px;
+  color: #5a5344;
+  background: currentColor; /* the player's own for this song */
+  clip-path: inset(0 calc(100% - 152px) 0 0 round 37px);
+  transform: scale(var(--folded, 0.165));
+  transition: transform 0.32s cubic-bezier(0.4, 0.1, 0.3, 1), clip-path 0.2s;
+}
+.player[data-open] {
+  clip-path: inset(0 round 12px);
+  transform: translate(var(--dx), var(--dy));
+  transition: transform 0.42s cubic-bezier(0.3, 1.2, 0.45, 1) 0.07s, clip-path 0.32s cubic-bezier(0.3, 0, 0.2, 1) 0.25s;
+}
+.player button {
+  position: absolute;
+  inset: 0;
+  color: inherit;
+  outline: none;
+}
+.cover:has(button:focus-visible) {
+  border-radius: 0.38em;
+  outline: 2px solid #1b2330;
+  outline-offset: 3px;
+}
+.player svg {
+  position: absolute;
+  top: 61px;
+  left: 61px;
+  width: 30px;
+  height: 30px;
+  transform: scale(3);
+  transition: transform 0.2s;
+}
+.player[data-open] svg {
+  transform: translate(calc(var(--w) - 106px), 47px);
+  transition: transform 0.32s cubic-bezier(0.3, 0, 0.2, 1) 0.25s;
+}
+/* On a slow connection it has to wait for Spotify. */
+.player[data-open]:not(:has([data-there])) svg {
+  animation: wait 0.7s 1.6s ease-in-out infinite alternate;
+}
+@keyframes wait {
+  to {
+    opacity: 0.4;
+  }
+}
+.spotify,
+.player iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  opacity: 0;
+  transition: opacity 0.1s;
+}
+.player[data-open] .spotify {
+  opacity: 1;
+  transition: opacity 0.2s 0.5s; /* not before the button is in its place */
+}
+.player iframe[data-there] {
+  opacity: 1;
+  transition: opacity 0.2s 0.05s;
+}
+
+/* ─── Words that do something (toys.ts) ─── */
+
+.toy {
+  display: inline-block;
+  position: relative;
+  white-space: nowrap;
+  cursor: default;
+}
+.toy:hover {
+  z-index: 5;
+}
+.toy > span:first-child {
+  display: inline-block;
+}
+.letter {
+  display: inline-block;
+  transition: transform 0.2s cubic-bezier(0.3, 1.35, 0.5, 1);
+}
+/* What stands before and after such a word in its line, and makes way for it. */
+.before,
+.after {
+  display: inline-block;
+  transition: transform 0.32s cubic-bezier(0.3, 1.12, 0.4, 1);
+}
+
+/* ─── Around the text ─── */
+
+/* The text goes away under the menu, and is gone before it touches a pill. */
+.top {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 15;
+  height: calc(var(--u) * 172);
+  background: linear-gradient(#fff 62%, rgb(255 255 255 / 0));
+}
+/*
+ * The first time a browser draws some things it has to get ready for them, for up to a quarter of a second. So those that come
+ * further down are here as well, behind the white, and are drawn as soon as the cube is ready, while it still stands there.
+ */
+.warm {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  display: none;
+  pointer-events: none;
+}
+.page[data-soon] .warm,
+.page[data-drawn] .warm {
+  display: block;
+}
+.warm b {
+  display: inline-block;
+  animation: come-in 0.2s linear;
+}
+@keyframes come-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    transform: translate(7.3px, 0.6px) scaleY(0.05);
+  }
+}
+/* While the page moves, this lies over the text, so nothing reacts to a pointer that things only pass under. */
+.pane {
+  position: fixed;
+  inset: 0;
+  z-index: 14;
+  pointer-events: none;
+}
+/* The word, for the hand. */
+.grip {
+  position: fixed;
+  top: var(--head);
+  left: var(--stand);
+  z-index: 20;
+  width: var(--word);
+  height: var(--word);
+  cursor: grab;
+  touch-action: pan-y;
+}
+.grip:active {
+  cursor: grabbing;
+}
+
+/*
+ * ─── On a phone ───
+ *
+ * The word is as wide as the screen and stands still. Every part is a white sheet with soft ends that comes up over it, and
+ * lines break wherever they have to.
+ */
+@media (width < 48rem) {
+  .page {
+    --word: var(--word-behind);
+    --head: var(--head-behind);
+    --stand: calc(50vw - var(--word) / 2);
+    --soft: 2.5em;
+
+    padding-top: var(--foot);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .part {
+    display: flex;
+    position: relative;
+    z-index: 21; /* over the cube (flow.ts) */
+    flex-direction: column;
+    width: auto;
+    margin: 0 0 32em; /* the gap */
+    padding: var(--soft) calc(50vw - var(--word) / 2);
+    background: linear-gradient(rgb(255 255 255 / 0), #fff var(--soft), #fff calc(100% - var(--soft)), rgb(255 255 255 / 0));
+  }
+  .part.last {
+    margin-bottom: 0;
+  }
+  .part > p {
+    text-wrap: pretty; /* no single word on the last line */
+  }
+  .part > .who {
+    margin: 0 0 var(--line);
+  }
+  .part > .who + * {
+    margin-top: 0;
+  }
+  .line {
+    display: inline;
+    white-space: normal;
+  }
+  .before,
+  .after {
+    display: inline;
+  }
+  .moves {
+    transform: none;
+    animation: none;
+  }
+  .stays,
+  .moves {
+    will-change: auto;
+  }
+
+  /* The company, and under it what was done there and when. */
+  .job {
+    align-items: flex-end;
+    height: auto;
+    padding-bottom: calc(var(--line) * 0.6);
+  }
+  .job .logo {
+    align-self: flex-start;
+    margin-top: 0.15em;
+  }
+  .job span,
+  .job time {
+    min-width: 0; /* a long company may reach over the years, which are a line further down */
+    white-space: nowrap;
+  }
+  .job .role {
+    display: block;
+  }
+  .lately {
+    line-height: var(--line);
+  }
+  .lately li {
+    padding-block: calc(var(--line) / 2);
+  }
+
+  .top {
+    z-index: 22; /* over the sheets */
+    height: calc(var(--head) - 0.1em);
+    background: linear-gradient(#fff 77%, rgb(255 255 255 / 0));
+  }
+}

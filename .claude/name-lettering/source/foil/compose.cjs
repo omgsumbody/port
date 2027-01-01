@@ -1,0 +1,12 @@
+// node compose.cjs v10 out.png wide [page] — both pieces of foil put back together, alone or on the page (2x)
+const fs=require("fs");const sharp=require("C:/Users/harsh/port/node_modules/sharp");const [,,ver,out,wideS,page]=process.argv;const D=__dirname+"/foil/";
+const pre=process.env.PRE??"n-";const J=(n)=>JSON.parse(fs.readFileSync(D+n+".json","utf8"));const parts=[[pre+"h",process.env.HP??"h.png"],[pre+"rest",process.env.RP??"rest.png"]].map(([n,f])=>({...J(n),f:D+f}));
+(async()=>{ const S=2,wide=+wideS; const m=JSON.parse(fs.readFileSync(__dirname+"/"+ver+".json","utf8"));const n=m.d.match(/-?\d*\.?\d+/g).map(Number);const xs=[],ys=[];for(let i=0;i<n.length;i+=2){xs.push(n[i]);ys.push(n[i+1]);}const x0=96,x1=2388,y1=753,y0=100;const k=wide/(x1-x0);
+ const X=page?720-wide/2:60,Y1=page?565+13:60+(y1-y0)*k; // where the left edge and the feet go, in page pixels
+ const W=page?1440:wide+120,H=page?810:Math.round((y1-y0)*k+120); const layers=[];
+ for(const p of parts){const meta=await sharp(p.f).metadata();const [ax,ay,unit]=p.at;const upp=p.size*unit/meta.width; /* drawing units per picture pixel */ const px=upp*k*S; const w=Math.round(meta.width*px);
+  const left=X*S+((ax-x0)+p.x0*unit)*k*S, bottom=Y1*S-((y1-ay)+p.y0*unit)*k*S; const buf=await sharp(p.f).resize(w,w,{kernel:"lanczos3"}).png().toBuffer(); const L=Math.round(left),T=Math.round(bottom-w); const cx=Math.max(0,-L),cy=Math.max(0,-T); const cw=Math.min(w-cx,W*S-Math.max(0,L)),chh=Math.min(w-cy,H*S-Math.max(0,T)); layers.push({input:await sharp(buf).extract({left:cx,top:cy,width:cw,height:chh}).png().toBuffer(),left:Math.max(0,L),top:Math.max(0,T)});}
+ const menu=page?`<g font-family="Inter,Arial" font-size="15" fill="#33373d"><text x="550" y="53">About</text><text x="627" y="53">LinkedIn</text><text x="720" y="53">Twitter</text><rect x="800" y="31" width="92" height="34" rx="17" fill="none" stroke="#33373d"/><text x="819" y="53">Resume</text></g>`:"";
+ const svg=(b)=>Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${W*S}" height="${H*S}" viewBox="0 0 ${W} ${H}">${b}</svg>`);
+ const blocks=page?[0,1,2].map(i=>`<rect x="${325+i*267}" y="565" width="257" height="210" rx="7" fill="${["#c9d6e6","#d9d3c6","#d8dcdf"][i]}"/>`).join(""):"";
+ await sharp(svg(`<rect width="${W}" height="${H}" fill="#f4f2ee"/>${menu}`)).composite([...layers,{input:svg(blocks),left:0,top:0}]).png().toFile(out); console.log(out,W*S+"x"+H*S);})();

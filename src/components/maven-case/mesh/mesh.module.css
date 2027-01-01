@@ -1,0 +1,835 @@
+/*
+ * Mesh's own interface, as it looks in the product: its type, its colours, its lines. Nothing here follows the case study's
+ * look. A screen is 1008 x 552 of its own pixels, a small piece is 360 wide, and whoever shows them scales the whole thing.
+ */
+
+.mesh {
+  --blue: #1565bc;
+  --deep: #104f95;
+  --pale: #99d2f9;
+  --ink: #333;
+  --grey: #595e6a;
+  --edge-line: #dde3e9;
+  --colours: linear-gradient(90deg, #008ef0 0%, #ec3b64 33.6%, #ffc200 64.9%, #5cc461 100%);
+  --haze: linear-gradient(103deg, rgb(0 142 240 / 0.03) 0%, rgb(236 59 100 / 0.03) 34%, rgb(255 194 0 / 0.03) 65%, rgb(92 196 97 / 0.03) 100%);
+  --ring: linear-gradient(#fff, #fff) padding-box, var(--colours) border-box; /* with a clear border: a line in Maven's colours */
+
+  font-family: "SF Pro Text", "SF Pro", -apple-system, BlinkMacSystemFont, Inter, "Segoe UI", sans-serif;
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: normal;
+  text-align: left;
+  text-wrap: wrap;
+  color: var(--ink);
+}
+.mesh strong {
+  font-weight: 590;
+}
+.mesh mark {
+  border-radius: 2px;
+  color: inherit;
+  background: rgb(255 194 0 / 0.28);
+}
+.mesh button {
+  transition: scale 0.12s ease-out, filter 0.12s ease-out;
+}
+.mesh button:disabled {
+  cursor: default;
+}
+.mesh button[data-pressed] {
+  scale: 0.96;
+  filter: brightness(0.9);
+}
+.mesh :is(button, input, textarea):focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+/* ─── Small things ─── */
+
+.link {
+  height: 32px;
+  font-weight: 590;
+  color: var(--blue);
+}
+.link:hover:not(:disabled) {
+  color: var(--deep);
+}
+.link:disabled {
+  color: var(--pale);
+}
+.main {
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 4px;
+  font-weight: 590;
+  color: #fff;
+  background: var(--blue);
+}
+.main:disabled,
+.main[data-off] {
+  background: var(--pale);
+}
+.outlined {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid var(--blue);
+  border-radius: 4px;
+  font-weight: 590;
+  color: var(--blue);
+  background: #fff;
+}
+.outlined:disabled {
+  border-color: var(--pale);
+  color: var(--pale);
+}
+.icon {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 4px;
+  color: var(--grey);
+}
+.icon:hover {
+  background: #eef2f6;
+}
+.icon[aria-pressed="true"] {
+  color: var(--blue);
+}
+.icon[data-copied] {
+  color: #158f24;
+}
+.small {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--grey);
+}
+.pill {
+  height: 20px;
+  padding: 0 8px;
+  border-radius: 10px;
+  font-size: 12px;
+  line-height: 20px;
+  font-weight: 590;
+  white-space: nowrap;
+  color: var(--deep);
+  background: #e3ebf3;
+}
+.rainbow {
+  flex: none;
+  height: 1px;
+  background: var(--colours);
+}
+.rainbow[data-pale] {
+  opacity: 0.14;
+}
+.formats {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 24px;
+  font-size: 16px;
+  color: #666;
+}
+.formats > span {
+  width: 16px;
+  text-align: center;
+}
+.formats > :nth-child(1) {
+  font-weight: 700;
+}
+.formats > :nth-child(2) {
+  font-family: Georgia, serif;
+  font-style: italic;
+}
+.formats > :nth-child(3) {
+  font-size: 15px;
+  text-decoration: underline;
+}
+.formats > i {
+  width: 1px;
+  height: 16px;
+  background: #d9d9d9;
+}
+
+/* ─── What Maven answers ─── */
+
+.answer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.heads {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 590;
+}
+.old {
+  color: #7a4a00;
+}
+.lines {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.line {
+  display: flex;
+  gap: 8px;
+}
+.sign {
+  flex: none;
+  margin-top: 3.5px;
+}
+.line[data-there="true"] strong {
+  color: #014f14;
+}
+.line[data-there="false"] strong {
+  color: #500000;
+}
+.gap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.facts {
+  padding: 8px 4px 8px 12px;
+  border-radius: 4px;
+  background: #eaf1f9;
+}
+.facts > p {
+  height: 20px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 590;
+  color: var(--deep);
+}
+.facts > div {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+}
+.facts > div > :nth-child(1) {
+  color: var(--grey);
+}
+.facts > div > :nth-child(2) {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+}
+.after {
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+  margin: 4px -4px 0 0;
+}
+.reasons {
+  display: flex;
+  gap: 8px;
+}
+.reasons > button {
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid #a9bbcd;
+  border-radius: 14px;
+  white-space: nowrap;
+}
+.reasons > button:hover {
+  background: #eef2f6;
+}
+.quiet {
+  color: #666;
+}
+.failed {
+  font-weight: 590;
+  color: #a12626;
+}
+.working {
+  width: fit-content;
+  font-weight: 590;
+  color: transparent;
+  background: linear-gradient(90deg, #333 0%, #333 35%, #8fb4e0 50%, #333 65%, #333 100%) 0 0 / 200% 100%;
+  background-clip: text;
+  animation: shimmer 1.6s linear infinite;
+}
+.bones {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 12px;
+}
+.bones > i {
+  height: 10px;
+  border-radius: 5px;
+  background: #e7ecf1;
+  animation: pulse 1.4s ease-in-out infinite;
+}
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+@keyframes pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+@keyframes come {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* ─── The review form ─── */
+
+.form {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+}
+.goal {
+  display: flex;
+  align-items: center;
+  height: 60px;
+  padding: 0 16px 0 20px;
+  border-bottom: 1px solid #cfd7df;
+}
+.goal > strong {
+  flex: 1;
+  margin-left: 12px;
+}
+.rating {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 20px;
+  padding: 0 8px;
+  border-radius: 2px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 590;
+  background: #ebeff3;
+}
+.rail {
+  position: absolute;
+  inset: 76px auto 14px 2px;
+  width: 48px;
+  color: var(--blue);
+}
+.rail > * {
+  position: absolute;
+  left: 12px;
+}
+.rail > :first-child {
+  left: 0;
+  width: 48px;
+  height: 48px;
+  padding: 15px;
+  background: #eef2f6;
+}
+.rail > i {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #c9d3dd;
+}
+.rail > :last-child {
+  left: 15px;
+  bottom: 14px;
+  color: #666;
+}
+.side {
+  position: absolute;
+  inset: 68px auto 14px 50px;
+  width: 408px;
+  background: #f5f7f9;
+}
+.side::after {
+  content: "";
+  position: absolute;
+  top: 18px;
+  right: 8px;
+  width: 8px;
+  height: 131px;
+  border-radius: 4px;
+  background: #cfd7df;
+}
+.suggests {
+  position: absolute;
+  top: 21px;
+  left: 16px;
+  display: flex;
+  flex-direction: column;
+  width: 360px;
+  height: 372px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: var(--ring);
+}
+.suggests > :first-child {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 39px;
+  padding: 0 7px;
+  font-weight: 590;
+}
+.notes {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  padding: 15px 8px 12px 16px;
+}
+.notes > li {
+  display: flex;
+  gap: 8px;
+}
+.notes p {
+  flex: 1;
+  min-width: 0;
+}
+.useful {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  height: 42px;
+  padding: 0 12px;
+  color: #666;
+}
+.summary {
+  position: absolute;
+  bottom: 0;
+  left: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 360px;
+  height: 60px;
+  border-top: 1px solid #ebeff3;
+  font-weight: 590;
+}
+.summary > span:last-child {
+  height: 24px;
+  padding: 0 8px;
+}
+.ask {
+  position: absolute;
+  inset: 69px 24px 26px 482px;
+}
+.label {
+  position: absolute;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 590;
+  color: #666;
+}
+.select {
+  position: absolute;
+  top: 56px;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 42px;
+  padding: 0 16px 0 11px;
+  border: 1px solid #999;
+  border-radius: 4px;
+}
+.box {
+  position: absolute;
+  top: 134px;
+  left: 0;
+  right: 0;
+  height: 271px;
+  border: 1px solid #999;
+  border-radius: 4px;
+  background: #fff;
+}
+.box > .formats {
+  position: absolute;
+  bottom: 8px;
+  left: 12px;
+}
+.text {
+  display: block;
+  width: 100%;
+  height: calc(100% - 56px);
+  padding: 11px 11px 0;
+  border: 0;
+  resize: none;
+  color: inherit;
+  background: none;
+}
+.mesh .text:focus-visible {
+  outline: none;
+}
+.text::placeholder {
+  color: #999;
+}
+.bird {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 12px 0 8px;
+  border-radius: 4px;
+  font-weight: 590;
+  white-space: nowrap;
+  color: var(--blue);
+  background: #fff;
+  box-shadow: 0 1px 6px rgb(16 24 40 / 0.16);
+}
+.bird[aria-disabled="true"] {
+  width: 40px;
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.bird > i {
+  position: absolute;
+  top: 5px;
+  left: 26px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #ec3b64;
+  box-shadow: 0 0 0 2px #fff;
+}
+.corner {
+  position: absolute;
+  right: 7px;
+  bottom: 7px;
+}
+/* It glows when it asks. */
+.corner[data-asks]::before {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 7px;
+  background: var(--colours);
+  animation: come 0.26s ease-out;
+}
+.says {
+  position: absolute;
+  right: 0;
+  z-index: 1;
+  padding: 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  line-height: 16px;
+  color: #fff;
+  background: #595e6a;
+  animation: come 0.26s ease-out;
+}
+.says[data-tip]::after {
+  content: "";
+  position: absolute;
+  right: 99px;
+  bottom: -5px;
+  width: 10px;
+  height: 10px;
+  background: inherit;
+  rotate: 45deg;
+}
+.says .icon {
+  width: 24px;
+  height: 24px;
+  color: #fff;
+}
+.says .icon:hover {
+  background: rgb(255 255 255 / 0.14);
+}
+.meet {
+  width: 300px;
+  padding: 12px;
+}
+.meet > :first-child {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  font-size: 14px;
+  line-height: 20px;
+}
+.meet > :last-child {
+  display: block;
+  width: fit-content;
+  height: 28px;
+  margin: 8px 0 0 auto;
+  padding: 0 12px;
+  border-radius: 4px;
+  font-size: 14px;
+  line-height: 28px;
+  font-weight: 590;
+  color: var(--blue);
+  background: #fff;
+}
+.foot {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  align-items: center;
+  height: 40px;
+}
+.foot > .outlined {
+  gap: 8px;
+  width: 127px;
+  height: 40px;
+  margin-left: auto;
+}
+.done {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  animation: come 0.26s ease-out;
+}
+
+/* ─── Maven, open inside the question ─── */
+
+.window {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border: 1px solid transparent;
+  border-radius: inherit;
+  outline: none;
+  background: var(--ring);
+}
+.window[data-moving="in"] {
+  animation: open 0.34s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.window[data-moving="out"] {
+  animation: open 0.24s ease-in reverse forwards;
+}
+@keyframes open {
+  from {
+    clip-path: inset(77% 3% 15% 78% round 8px);
+    opacity: 0;
+  }
+  to {
+    clip-path: inset(0 0 0 0 round 8px);
+    opacity: 1;
+  }
+}
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 51px;
+  padding: 0 11px 0 15px;
+}
+.bar > p {
+  flex: 1;
+  white-space: nowrap;
+}
+.bar strong {
+  font-size: 16px;
+}
+.bar span {
+  margin-left: 8px;
+  color: var(--grey);
+}
+.bar > .icon {
+  width: 32px;
+  height: 32px;
+  color: #666;
+}
+.panel {
+  position: absolute;
+  inset: 52px auto 0 0;
+  width: 399px;
+  padding: 15px 24px 16px 23px;
+  overflow: hidden;
+  background: var(--haze);
+}
+/* Until somebody has pressed something in it, the wheel moves the page and not this. */
+.panel[data-theirs] {
+  overflow-y: auto;
+}
+.block {
+  animation: come 0.26s ease-out;
+}
+.block + *::before,
+.busy:not(:first-child)::before {
+  content: "";
+  display: block;
+  height: 1px;
+  margin: 16px -8px;
+  background: var(--colours);
+  opacity: 0.14;
+}
+.busy {
+  min-height: 467px;
+}
+.draft {
+  position: absolute;
+  inset: 83px 15px 55px 415px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: #ccc;
+}
+.draft > :last-child {
+  position: absolute;
+  inset: 1px;
+  border-radius: 3px;
+  background: #fff;
+}
+.draft .formats {
+  position: absolute;
+  bottom: 6px;
+  left: 12px;
+}
+.draft .text {
+  height: calc(100% - 44px);
+  padding-top: 7px;
+}
+/* The colours go round the draft while Maven works on it. */
+.draft > i {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 1200px;
+  height: 1200px;
+  margin: -600px;
+  background: conic-gradient(#008ef0, #ec3b64, #ffc200, #5cc461, #008ef0);
+  animation: spin 3s linear infinite;
+}
+.draft > i + div {
+  inset: 3px;
+  color: #6b7280;
+  background: #f7f9fb;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.tools {
+  position: absolute;
+  right: 15px;
+  bottom: 11px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+.tools > .main {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 92px;
+  padding: 0;
+}
+.tools > .main > i {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: #fff;
+}
+.popover {
+  position: absolute;
+  bottom: 51px;
+  left: 432px;
+  width: 290px;
+  border: 1px solid #e8f0f7;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgb(16 24 40 / 0.12);
+}
+.window > .popover {
+  animation: come 0.16s ease-out;
+}
+.ends {
+  display: flex;
+  justify-content: space-between;
+  padding: 9px 11px 11px;
+}
+.slider {
+  position: relative;
+  width: 266px;
+  height: 24px;
+  margin: 0 11px;
+}
+.slider > span {
+  position: absolute;
+  inset: 6px 0;
+  border-radius: 6px;
+  background: radial-gradient(circle, #fff 2.7px, transparent 3.2px) 0 50% / 60.75px 100% round, #d5e3f0;
+  background-position-x: -18.6px;
+}
+.range {
+  display: block;
+  position: relative;
+  width: 100%;
+  height: 24px;
+  margin: 0;
+  appearance: none;
+  background: none;
+  cursor: pointer;
+}
+.mesh .range:focus-visible {
+  outline: none;
+}
+.range::-webkit-slider-runnable-track {
+  height: 24px;
+}
+.range::-webkit-slider-thumb {
+  width: 23px;
+  height: 23px;
+  margin-top: 0.5px;
+  border: 1px solid #7fa9d1;
+  border-radius: 6px;
+  appearance: none;
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(16 24 40 / 0.12);
+}
+.range::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 23px;
+  height: 23px;
+  border: 1px solid #7fa9d1;
+  border-radius: 6px;
+  background: #fff;
+}
+.range:focus-visible::-webkit-slider-thumb {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgb(21 101 188 / 0.2);
+}
+.range:focus-visible::-moz-range-thumb {
+  border-color: var(--blue);
+}
+/* What the step is called comes with the first move. */
+.name {
+  height: 15px;
+  overflow: hidden;
+  font-weight: 590;
+  text-align: center;
+  transition: height 0.2s ease-out;
+}
+.name[data-on] {
+  height: 39px;
+  padding-top: 8px;
+}
+.choose {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 49px;
+  padding: 0 5px 0 11px;
+  border-top: 1px solid #e8f0f7;
+}
+.choose > .outlined {
+  width: 56px;
+  height: 32px;
+}

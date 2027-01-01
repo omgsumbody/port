@@ -1,0 +1,6 @@
+<!doctype html><meta charset=utf8><style>body{margin:0;background:#fff;overflow:hidden}img{width:1920px;height:1080px;display:block}p{position:absolute;left:56px;top:44px;margin:0;font:500 30px Inter,Arial;color:#8b8f96}</style><img id=i><p id=p></p><script>
+const S=[['A',408,''],['B',240,'4\u00d7 slower'],['D',225,'2.5\u00d7 slower']],N=S.reduce((a,s)=>a+s[1],0);
+const at=(n)=>{n=Math.min(Math.max(n,0),N-1);for(const [d,c,l] of S){if(n<c)return['frames/'+d+'/'+String(n).padStart(4,'0')+'.jpg',l];n-=c}};
+const show=async(n)=>{const [u,l]=at(n);i.src=u;p.textContent=l;await i.decode()};
+show(0).then(()=>{window.__scene={seconds:N/60,width:1920,height:1080,seek:async(t)=>{await show(Math.round(t*60));return 1}}});
+</script>

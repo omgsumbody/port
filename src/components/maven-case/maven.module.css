@@ -1,0 +1,206 @@
+/* Maven's own pieces of the page, and small bits of Mesh's interface that only this page shows. */
+
+.source {
+  margin-top: calc(var(--line) / 2);
+}
+
+/* Three weeks and two months, as long as they were. */
+.time {
+  display: grid;
+  grid-template-columns: 3fr 8.7fr;
+  gap: calc(var(--p) * 4);
+  padding-top: calc(var(--line) / 2);
+}
+.time > * {
+  padding-top: calc(var(--p) * 9);
+  border-radius: calc(var(--p) * 2);
+  background: linear-gradient(rgb(0 0 0 / 0.16) 0 0) no-repeat 0 0 / 100% calc(var(--p) * 4);
+}
+.time > :first-child {
+  background-image: linear-gradient(rgb(0 0 0 / 0.7) 0 0);
+}
+
+/* ─── Small bits of Mesh ─── */
+
+.menu {
+  display: flex;
+  justify-content: space-between;
+  height: 72px;
+  padding: 0 8px;
+  border: 1px solid var(--edge-line);
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 16px;
+  color: var(--grey);
+  background: #fff;
+}
+.menu > span {
+  display: flex;
+  position: relative;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 84px;
+}
+.menu > [data-on] {
+  font-weight: 590;
+  color: var(--blue);
+}
+.menu > [data-on]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: currentColor;
+}
+.sheet {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid var(--edge-line);
+  border-radius: 10px;
+  background: #fff;
+}
+.answer {
+  composes: sheet;
+  gap: 6px;
+  padding: 16px 19px;
+  background: var(--haze), #fff;
+}
+.answer > strong {
+  margin-bottom: 6px;
+}
+.field {
+  position: relative;
+  min-height: 92px;
+  padding: 11px;
+  border: 1px solid #999;
+  border-radius: 4px;
+}
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 64px;
+  padding: 0 16px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  line-height: 32px;
+  background: var(--ring);
+}
+
+/* Inside a card they need no frame of their own. */
+.actions.bare {
+  gap: 14px;
+  height: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.next {
+  display: flex;
+  gap: 1.2em;
+}
+/* Dozens of these are on the page, and some of them move: out of sight they stand still. */
+.small {
+  content-visibility: auto;
+}
+/* A point that brings its picture when it is pressed. */
+.title {
+  font-weight: 600;
+  color: rgb(0 0 0 / 0.85);
+  text-align: left;
+}
+.under {
+  padding-top: calc(var(--u) * 18);
+}
+.half {
+  margin-top: calc(var(--line) / 2);
+}
+.picked {
+  color: #2e6a3e !important;
+}
+/* Several pieces in one place, and one of them can be seen. */
+.one {
+  display: grid;
+  position: absolute;
+  inset: 0;
+  place-items: center;
+  opacity: 0;
+  transition: opacity 0.35s ease-out;
+}
+.one[data-on] {
+  opacity: 1;
+}
+/* Three drawings in one place, one after the other. */
+.stack {
+  display: grid;
+}
+.stack > div {
+  grid-area: 1 / 1;
+  opacity: 0;
+  transition: opacity 0.35s ease-out;
+}
+.stack > [data-on] {
+  opacity: 1;
+}
+/* In the column, a piece is as big as the text's own drawings. */
+.one > *,
+.fits > * {
+  --shown: var(--p);
+}
+.halves {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: calc(var(--q) * 32);
+  align-items: center;
+  justify-items: center;
+  padding: calc(var(--q) * 32);
+}
+.labels {
+  justify-items: start;
+  width: var(--tile);
+  padding-block: calc(var(--u) * 18) 0;
+}
+.took {
+  display: inline-block;
+  border-radius: 2px;
+  background: #bbd7f2;
+}
+.pile {
+  display: grid;
+  gap: 12px;
+}
+.button {
+  width: 118px;
+  height: 36px;
+}
+/* The top of Maven's window, and a little of what is under it. */
+.window {
+  border: 1px solid transparent;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--ring);
+}
+.window > :last-child {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px 16px;
+}
+.focused {
+  width: fit-content;
+  height: auto;
+  padding: 5px 10px;
+  border-radius: 4px;
+  outline: 2px solid var(--blue);
+}
+.rating {
+  padding: 5px 12px;
+}
+.step {
+  height: 32px;
+  padding: 0 9px;
+}

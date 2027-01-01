@@ -1,0 +1,6 @@
+// Frames of the real page, stepped by hand. node film.mjs <folder> <from> <to> <speed> <scale> <x,y,w,h> [first,last]   (60 a second; times in the page's own seconds)
+import { mkdirSync, writeFileSync } from "node:fs"; import { open } from "./page.mjs"; const [dir, from, to, speed, scale, box, part] = process.argv.slice(2); mkdirSync("frames/" + dir, { recursive: true });
+const c = await open({ scale: +scale }); const [x, y, width, height] = box.split(",").map(Number); const total = Math.round(((to - from) / speed) * 60); const [a, b] = part ? part.split(",").map(Number) : [0, total];
+await c.run(`window.__to=(t)=>{while(__cube.clock<t-1e-6)__cube.step(Math.min(${+speed < 1 ? "__cube.clock<" + from + "-1e-6?1/60:1/240" : "1/60"},t-__cube.clock));return __cube.clock}`); const t0 = Date.now();
+for (let i = 0; i < Math.min(b, total); i++) { const t = +from + (i * speed) / 60; await c.run(`__to(${t})`); if (i < a) continue; const r = await c.send("Page.captureScreenshot", { format: "jpeg", quality: 95, clip: { x, y, width, height, scale: 1 } }); writeFileSync(`frames/${dir}/${String(i).padStart(4, "0")}.jpg`, Buffer.from(r.result.data, "base64")); }
+console.log(dir, a, Math.min(b, total), "of", total, ((Date.now() - t0) / 1000).toFixed(0) + " s"); await c.close(); process.exit(0);

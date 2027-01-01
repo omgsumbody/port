@@ -1,0 +1,5 @@
+<!doctype html><meta charset=utf8><body style="margin:0;background:transparent"><canvas id=c style="display:block"></canvas><script type=module>
+import {createFoil} from './foil-core.js'; const q=new URLSearchParams(location.search),W=+q.get('w');c.width=c.height=W;c.style.width=c.style.height=W+'px';const n=(k,d)=>(q.get(k)??d).split(',').map(Number);
+const e=(d)=>{const [a,b,z]=d.map(v=>v*Math.PI/360);const m=(p,q)=>[p[3]*q[0]+p[0]*q[3]+p[1]*q[2]-p[2]*q[1],p[3]*q[1]-p[0]*q[2]+p[1]*q[3]+p[2]*q[0],p[3]*q[2]+p[0]*q[1]-p[1]*q[0]+p[2]*q[3],p[3]*q[3]-p[0]*q[0]-p[1]*q[1]-p[2]*q[2]];return m([0,0,Math.sin(z),Math.cos(z)],m([Math.sin(a),0,0,Math.cos(a)],[0,Math.sin(b),0,Math.cos(b)]))};
+const {turnFrom}=await import('./foil-core.js'); const f=await createFoil(c,q.get('name')); const S=+(q.get('spp')??160); f.draw({air:+(q.get('air')??1),cube:n('cube','0,0,0'),turn:turnFrom(e(n('turn','35,-45,0'))),look:+(q.get('look')??0),half:+(q.get('half')??.5),spp:S}); window.ready=1;
+</script>

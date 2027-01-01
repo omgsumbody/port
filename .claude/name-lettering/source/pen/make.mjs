@@ -1,0 +1,4 @@
+// The pen lines as the page needs them, for what comes off along the writing: node make.mjs --install
+import { writeFileSync } from "node:fs"; import { PAGE, lines } from "../shared/shape.mjs"; const r = Math.round;
+const text = `/*\n * The lines the name is written along, in writing order: x, y and half the stroke's width when it is full, about every 24 units.\n * Made by .claude/name-lettering/source; not to be changed by hand.\n */\nexport const PEN: number[][] = [\n${lines.map((l) => { const n = r(l.long / 24), out = []; for (let k = 0; k <= n; k++) { const i = r((k / n) * (l.p.length - 1)); out.push(r(l.p[i][0]), r(l.p[i][1]), r(l.wide[i])); } return `  [${out.join(", ")}],`; }).join("\n")}\n];\n`;
+if (process.argv.includes("--install")) writeFileSync(PAGE + "src/components/home-cube/pen.ts", text); console.log(text.length);

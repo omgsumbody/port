@@ -1,0 +1,7 @@
+<!doctype html><meta charset=utf8><script type=module>
+import {VS} from './studio.glsl.js'; import {ROOM} from './room.glsl.js'; const S=256;
+const c=document.createElement('canvas'),gl=c.getContext('webgl2');gl.getExtension('EXT_color_buffer_float');const P=gl.createProgram();for(const [t,s] of [[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,ROOM]]){const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(h));gl.attachShader(P,h)}gl.bindAttribLocation(P,0,'p');gl.linkProgram(P);gl.useProgram(P);
+gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA32F,S,S,0,gl.RGBA,gl.FLOAT,null);const f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);gl.viewport(0,0,S,S);gl.uniform1f(gl.getUniformLocation(P,'soft'),.05);gl.drawArrays(gl.TRIANGLES,0,3);
+const o=new Float32Array(S*S*4);gl.readPixels(0,0,S,S,gl.RGBA,gl.FLOAT,o);await fetch('room.f32',{method:'POST',body:o.buffer});window.done=1;
+</script>

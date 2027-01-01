@@ -74,10 +74,13 @@ export default function PageLoader() {
       setDone(true);
     };
 
+    // The logo is there from the first paint on, which on a phone can be a while before any of this runs.
+    const shown = (performance.now() - (performance.getEntriesByName("first-contentful-paint")[0]?.startTime ?? performance.now())) / 1000;
+
     const run = async () => {
       const [ready] = await Promise.all([
         reduced ? false : Promise.race([loaded, wait(MAX_WAIT).then(() => false)]),
-        wait(MIN_HOLD),
+        wait(Math.max(0, MIN_HOLD - shown)),
       ]);
       if (cancelled) return;
 
@@ -169,18 +172,21 @@ export default function PageLoader() {
       </div>
 
       {FRAMES.map(({ src }, i) => (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          key={src}
-          ref={(node) => {
-            frames.current[i] = node;
-          }}
-          src={src}
-          alt=""
-          width={1920}
-          height={1080}
-          className="invisible absolute left-1/2 top-1/2 h-(--fh) w-[calc(var(--fh)*16/9)] max-w-none -translate-x-1/2 -translate-y-1/2 portrait:[mask-image:linear-gradient(transparent,#000_10%,#000_90%,transparent)]"
-        />
+        <picture key={src}>
+          <source media="(width < 48rem)" srcSet={src.replace("loader/", "loader/phone/")} />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            ref={(node) => {
+              frames.current[i] = node;
+            }}
+            src={src}
+            alt=""
+            width={1920}
+            height={1080}
+            fetchPriority="low" // after the code, without which none of them is shown
+            className="invisible absolute left-1/2 top-1/2 h-(--fh) w-[calc(var(--fh)*16/9)] max-w-none -translate-x-1/2 -translate-y-1/2 portrait:[mask-image:linear-gradient(transparent,#000_10%,#000_90%,transparent)]"
+          />
+        </picture>
       ))}
     </div>
   );

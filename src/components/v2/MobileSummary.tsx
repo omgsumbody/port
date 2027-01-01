@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import Cookies from "@/components/track/Cookies";
+import { useReading } from "@/components/track/reading";
 import Pic from "@/components/v2/Pic";
 
 // Phone layout: a timed splash explaining this is the short version, one screen of
@@ -90,7 +92,7 @@ const Quote = ({ children }: { children: React.ReactNode }) => (
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <>
-      <section aria-label={title} className="flex flex-col gap-4 px-5 py-12">
+      <section aria-label={title} data-part="" className="flex flex-col gap-4 px-5 py-12">
         <H2>{title}</H2>
         {children}
       </section>
@@ -118,6 +120,8 @@ const TILES: [string, string][] = [
 
 export default function MobileSummary() {
   const [copied, setCopied] = useState(false);
+  const mainRef = useRef<HTMLElement>(null);
+  useReading("Review Settings on a phone", mainRef);
 
   const copy = async () => {
     try {
@@ -130,6 +134,7 @@ export default function MobileSummary() {
   return (
     <div className="bg-paper font-ui text-ink">
       <Splash />
+      <Cookies />
 
       <header className="sticky top-0 z-10 flex h-14 items-center justify-between border-b border-nav-rule bg-parchment px-5">
         <Link href="/" aria-label="Home">
@@ -142,8 +147,8 @@ export default function MobileSummary() {
         </span>
       </header>
 
-      <main>
-        <section aria-label="Overview" className="flex flex-col gap-5 px-5 pt-5">
+      <main ref={mainRef}>
+        <section aria-label="Overview" data-part="" className="flex flex-col gap-5 px-5 pt-5">
           <figure className="m-0 h-[200px] overflow-hidden rounded-[18px] bg-stone pt-6 pl-6">
             <div className="relative h-full w-full overflow-hidden rounded-tl-[10px] border border-chalk">
               <Pic src={`${A}/ex3.png`} alt="The redesigned review cycle setup with Views" sizes="100vw" priority className="object-cover object-left-top" />
