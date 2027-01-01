@@ -6,6 +6,14 @@ const nextConfig: NextConfig = {
     formats: ["image/avif", "image/webp"],
     minimumCacheTTL: 60 * 60 * 24 * 30,
   },
+  // Addresses of three words or more that nothing else answers. Everything else keeps the normal 404.
+  async rewrites() {
+    return {
+      beforeFiles: [],
+      afterFiles: [],
+      fallback: [{ source: "/:key([a-z0-9]+(?:-[a-z0-9]+){2,})", destination: "/n/:key" }],
+    };
+  },
 };
 
 export default nextConfig;

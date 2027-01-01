@@ -114,6 +114,10 @@ export const metadata: Metadata = {
     icon: { url: "/logo.svg", type: "image/svg+xml" },
     apple: "/apple-touch-icon.png",
   },
+  // A shared link (X, WhatsApp, LinkedIn) shows src/app/opengraph-image.jpg with the title and description of its own page.
+  metadataBase: new URL("https://www.harshapeddinti.in"),
+  openGraph: { type: "website", siteName: "Harsha Peddinti" },
+  twitter: { card: "summary_large_image", site: "@omgsumbody", creator: "@omgsumbody" },
 };
 
 export default function RootLayout({
