@@ -1,0 +1,399 @@
+/*
+ * The documentation of one component: headings, text, and the component itself. The look of the text is in
+ * case-study/case.module.css, that of the Sidepanel in panel.module.css. Nothing in the field on the right can be pressed.
+ */
+
+.doc {
+  --left: calc(var(--edge) + var(--size) * 11);
+}
+@media (width < 62rem) {
+  .doc {
+    --left: var(--edge);
+    --wide: calc(50vw - var(--edge) - var(--line));
+  }
+}
+.doc > main > :last-child {
+  padding-bottom: 55vh; /* so its last rows come up to where they are read */
+}
+.back {
+  display: flex;
+  position: fixed;
+  top: var(--head);
+  left: var(--edge);
+  z-index: 20;
+  align-items: center;
+  gap: 0.4em;
+  color: rgb(0 0 0 / 0.55);
+  transition: color 0.2s ease-out;
+}
+.back:hover {
+  color: rgb(0 0 0 / 0.85);
+}
+.back svg {
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.back:is(:hover, :focus-visible) svg {
+  transform: translateX(-3px);
+}
+.doc > nav {
+  top: calc(var(--head) + var(--line) * 2);
+  gap: 0.15em;
+}
+.doc > nav > b {
+  margin-bottom: 0.35em;
+}
+
+/* A list under a heading of its own. */
+.under {
+  margin-top: calc(var(--line) / 2);
+}
+
+/* ─── The rows ─── */
+
+.rows,
+.rules {
+  display: grid;
+  row-gap: calc(var(--line) / 2);
+}
+.rows li {
+  display: grid;
+  position: relative;
+  grid-template-columns: 1fr auto;
+  column-gap: 1.5em;
+}
+.rows[data-swatches] li {
+  padding-left: 2.3em;
+}
+.rows i {
+  position: absolute;
+  top: 0.15em;
+  left: 0;
+  width: 1.5em;
+  height: 1.5em;
+  border-radius: 0.4em;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.1);
+}
+.rows span {
+  color: rgb(0 0 0 / 0.85);
+  overflow-wrap: anywhere;
+}
+.rows s {
+  text-decoration: none;
+  color: rgb(0 0 0 / 0.4);
+}
+.rows small {
+  font-size: 0.8125em;
+  line-height: 1.55;
+  color: rgb(0 0 0 / 0.55);
+}
+.rows li > :is(span, small):nth-of-type(2) {
+  text-align: right;
+  white-space: nowrap;
+}
+.rows [aria-current] :is(span, s) {
+  font-weight: 600;
+  color: rgb(0 0 0 / 0.85);
+}
+.rules li {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 1.5em;
+}
+.rules [aria-current] {
+  font-weight: 600;
+  color: rgb(0 0 0 / 0.85);
+}
+.anatomy {
+  display: grid;
+  row-gap: calc(var(--line) / 2);
+  margin-top: calc(var(--line) / 2);
+  counter-reset: number;
+}
+.anatomy li {
+  position: relative;
+  padding-left: 2.6em;
+}
+.anatomy b {
+  display: block;
+}
+.anatomy li::before {
+  content: counter(number);
+  counter-increment: number;
+  display: grid;
+  position: absolute;
+  top: 0.1em;
+  left: 0;
+  place-items: center;
+  width: 1.9em;
+  height: 1.9em;
+  border-radius: 50%;
+  background: #1b1b1b;
+  font-size: 0.8125em;
+  font-weight: 600;
+  line-height: 1;
+  color: #fff;
+}
+
+/* ─── The field ─── */
+
+.field {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: calc(100vw - var(--left) - var(--wide) - var(--line) * 2);
+  overflow: hidden;
+  background: linear-gradient(to top right, #f7f7f7, #ededed);
+  container-type: size;
+}
+.scene {
+  --k: min(tan(atan2(100cqw, 652px)), tan(atan2(100cqh, 800px))); /* how big the panel is, in one piece */
+  --w: min(tan(atan2(calc(100cqw - 52px), 1120px)), tan(atan2(calc((100cqh - 78px) / 2), 700px)));
+
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.35s ease-out, visibility 0s 0.35s;
+}
+.scene[data-on] {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 0.35s ease-out;
+}
+.dim {
+  position: absolute;
+  inset: 0;
+  background: var(--sidepanel-scrim-bg);
+  opacity: 0;
+  transition: opacity 0.35s ease-out;
+}
+.dim[data-on] {
+  opacity: 1;
+}
+.window32 {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 652px;
+  height: calc(100cqh / var(--k));
+  transform: scale(var(--k));
+  transform-origin: top right;
+}
+.headers {
+  display: grid;
+  position: absolute;
+  top: 0;
+  left: 0;
+  align-content: center;
+  gap: 32px;
+  width: 652px;
+  height: calc(100cqh / var(--k));
+  padding: 0 30px;
+  transform: translateX(calc((100cqw - 652px * var(--k)) / 2)) scale(var(--k));
+  transform-origin: top left;
+}
+.headers p {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  font: 400 15px/22px var(--font-inter), sans-serif;
+  color: #75797e;
+}
+.headers [data-at="header"] {
+  border-radius: 8px;
+}
+
+/* Two small windows, one above the other. */
+.windows {
+  display: grid;
+  gap: 26px;
+  place-content: center;
+}
+.window {
+  width: calc(1120px * var(--w));
+  height: calc(700px * var(--w));
+  overflow: hidden;
+  border-radius: 10px;
+}
+.screen {
+  position: relative;
+  width: 1120px;
+  height: 700px;
+  overflow: hidden;
+  background: #f5f7f9;
+  transform: scale(var(--w));
+  transform-origin: top left;
+}
+.goals i {
+  position: absolute;
+  border-radius: 5px;
+  background: #dfe4e9;
+}
+.goals [data-is="light"] {
+  background: #e9edf1;
+}
+.goals [data-is="white"] {
+  border-radius: 8px;
+  background: #fff;
+}
+.goals [data-is="round"] {
+  border-radius: 99px;
+}
+.reviews {
+  position: absolute;
+  inset: 0;
+  background: url("/rabbit/panel/reviews.webp") 0 0 / 1280px auto no-repeat;
+}
+.verdict {
+  position: absolute;
+  top: 30px;
+  left: 26px;
+  padding: 10px 14px;
+  border-radius: 6px;
+  background: #1b1b1b;
+  font: 600 24px/1 var(--font-inter), sans-serif;
+}
+.doc .screen .verdict {
+  color: #fff;
+}
+
+/* What is wrong in the upper one. */
+.screen[data-wrong="0"] [data-at="panel"] {
+  inset: 0 0 0 auto;
+  border-radius: 0;
+}
+.screen[data-wrong="1"] [data-at="panel"] {
+  width: 960px;
+}
+.screen[data-wrong="2"] [data-at="action"] {
+  background: #44812f;
+}
+.screen[data-wrong="2"] [data-at="link"] {
+  color: #44812f;
+}
+.screen[data-wrong="3"] :is([data-at="score"], [data-at="amount"]) {
+  visibility: hidden;
+}
+.screen[data-wrong="3"] [data-at="text Status"] {
+  width: 10px;
+  height: 10px;
+  margin-bottom: 5px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: currentColor;
+}
+.screen[data-wrong="4"] [data-at="head"] {
+  display: none;
+}
+.screen[data-wrong="4"] [data-at^="item "] {
+  transform: translateY(-168px);
+}
+.second {
+  position: absolute;
+  inset: 0;
+}
+.second [data-at="panel"] {
+  inset: 168px 96px 0 auto;
+}
+
+/* ─── What is marked ─── */
+
+.marks {
+  position: absolute;
+  inset: 0;
+  color: #1b1b1b;
+  animation: come 0.25s ease-out;
+}
+@keyframes come {
+  from {
+    opacity: 0;
+  }
+}
+.marks > * {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+.ring {
+  border-radius: 8px;
+  box-shadow: 0 0 0 2.5px currentColor;
+  transition: transform 0.42s var(--move), width 0.42s var(--move), height 0.42s var(--move);
+}
+.band {
+  background: repeating-linear-gradient(135deg, rgb(27 27 27 / 0.5) 0 1.5px, rgb(27 27 27 / 0.12) 1.5px 6px);
+}
+.line {
+  border-top: 2px solid;
+}
+.line::before,
+.line::after {
+  content: "";
+  position: absolute;
+  top: -8px;
+  left: 0;
+  height: 14px;
+  border-left: 2px solid;
+}
+.line::after {
+  right: 0;
+  left: auto;
+}
+.line[data-high] {
+  border-top: 0;
+  border-left: 2px solid;
+}
+.line[data-high]::before,
+.line[data-high]::after {
+  top: 0;
+  left: -8px;
+  width: 14px;
+  height: 0;
+  border-top: 2px solid;
+  border-left: 0;
+}
+.line[data-high]::after {
+  top: auto;
+  bottom: 0;
+}
+.tag {
+  transition: transform 0.42s var(--move);
+}
+.marks .tag b {
+  display: block;
+  position: absolute;
+  padding: 6px 9px;
+  border-radius: 5px;
+  background: #1b1b1b;
+  font: 600 14px/1 var(--font-inter), sans-serif;
+  white-space: nowrap;
+  color: #fff;
+  transform: translate(-50%, -50%);
+}
+.marks .tag [data-from="right"] {
+  transform: translateY(-50%);
+}
+.marks .tag [data-from="left"] {
+  transform: translate(-100%, -50%);
+}
+.marks .tag [data-from="top"] {
+  transform: translateY(calc(-100% - 5px));
+}
+.marks .tag [data-from="over"] {
+  transform: translate(-50%, calc(-100% - 5px));
+}
+.marks .tag [data-from="end"] {
+  transform: translate(-100%, calc(-100% - 5px));
+}
+.doc .field .number {
+  display: grid;
+  position: absolute;
+  top: -13px;
+  left: -13px;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #1b1b1b;
+  box-shadow: 0 0 0 2px #fff;
+  font: 600 14px/1 var(--font-inter), sans-serif;
+  color: #fff;
+}

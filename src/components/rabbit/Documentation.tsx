@@ -6,12 +6,16 @@ import Code from "./play/Code";
 import Docs from "./play/Docs";
 import Motion from "./play/Motion";
 import Spec from "./play/Spec";
+import Documented from "./sidepanel/Documented";
 
 export default function Documentation() {
   return (
     <Part id="documentation">
       <h2>Documentation</h2>
       <p className={s.none}>What a variant is for, what an engineer needs to know about it, and how it stays the same in code.</p>
+      <Sub id="sidepanel">
+        <Documented />
+      </Sub>
       <Sub id="use-cases">
         <Docs />
         <Summarize sub title="Use cases" short="Every variant is documented by the place it belongs in. How often it gets inserted shows whether that is the place it is really used in.">

@@ -33,6 +33,7 @@ const PARTS = [
     id: "documentation",
     name: "Documentation",
     subs: [
+      { id: "sidepanel", name: "Sidepanel" },
       { id: "use-cases", name: "Use cases" },
       { id: "handoff", name: "Dev handoff" },
       { id: "design-to-code", name: "Design to code" },

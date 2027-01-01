@@ -1,0 +1,625 @@
+/*
+ * The Sidepanel of Rabbit, as it is in its own library: nothing here is drawn for this page. It is painted only with its own
+ * tokens, which come from tokens.ts, and with a few measurements that all components of the library share.
+ */
+
+/* Where SF Pro is installed as one file (Windows), its family name gives the cut for headlines. Its full name follows the size. */
+@font-face {
+  font-family: "Sidepanel SF Pro";
+  src: local("SF Pro Regular"), local("SFPro-Regular");
+  font-weight: 1 1000;
+}
+.kit {
+  --gap-xs: 4px;
+  --gap-sm: 8px;
+  --inset-sm: 8px;
+  --inset-md: 16px;
+  --control-sm: 32px;
+  --control-md: 40px;
+  --icon-sm: 16px;
+  --icon-lg: 24px;
+  --line-default: 1px;
+  --line-focus: 2px;
+  --radius-control: 4px;
+  --radius-pill: 9999px;
+  --family: "Sidepanel SF Pro", "SF Pro Text", "SF Pro", -apple-system, BlinkMacSystemFont, var(--font-inter), "Segoe UI", sans-serif;
+  --enter: 320ms cubic-bezier(0.05, 0.7, 0.1, 1);
+  --exit: 240ms cubic-bezier(0.3, 0, 0.8, 0.15);
+
+  font: 400 14px/20px var(--family);
+  letter-spacing: 0;
+  color: var(--sidepanel-title-fg);
+  -webkit-font-smoothing: antialiased;
+}
+.kit svg {
+  flex: none;
+}
+
+/* ─── Its text styles ─── */
+
+.titleLg {
+  font: 600 20px/32px var(--family);
+}
+.titleMd {
+  font: 600 18px/30px var(--family);
+}
+.titleSm {
+  font: 600 16px/24px var(--family);
+}
+.body {
+  font: 400 14px/20px var(--family);
+}
+.label {
+  font: 400 12px/16px var(--family);
+  letter-spacing: 0;
+}
+.labelStrong {
+  font: 600 12px/16px var(--family);
+  letter-spacing: 0;
+}
+
+/* ─── Sidepanel ─── */
+
+.scrim {
+  position: absolute;
+  inset: 0;
+  background: var(--sidepanel-scrim-bg);
+}
+.panel {
+  display: flex;
+  position: absolute;
+  inset: var(--sidepanel-margin-top) var(--sidepanel-margin-right) 0 auto;
+  flex-direction: column;
+  gap: var(--sidepanel-gap);
+  width: var(--sidepanel-width);
+  padding: var(--sidepanel-gap);
+  border-radius: var(--sidepanel-radius-top) var(--sidepanel-radius-top) 0 0;
+  background: var(--sidepanel-bg);
+  box-shadow: var(--sidepanel-shadow);
+}
+.panel .body {
+  letter-spacing: 0.15px; /* SF Pro draws itself that much tighter at 14 px. The design doesn't. */
+}
+.kit .panel b {
+  font-weight: 600;
+  color: inherit;
+}
+
+.head {
+  flex: none;
+  padding: var(--sidepanel-header-padding-top) var(--sidepanel-header-compact-padding-x) var(--sidepanel-header-compact-padding-bottom);
+  background: var(--sidepanel-header-bg);
+}
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: var(--sidepanel-gap);
+  height: var(--sidepanel-header-eyebrow-height);
+  margin-bottom: var(--sidepanel-gap);
+  color: var(--sidepanel-header-eyebrow-fg);
+}
+.named {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-sm);
+}
+.named > b {
+  flex: 1;
+  min-width: 0;
+}
+.overflow {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--control-sm);
+  height: var(--control-sm);
+  color: var(--sidepanel-header-compact-icon-fg);
+}
+
+/* The menu on the left, the cards on the right, and only the cards move. */
+.ground {
+  display: flex;
+  flex: 1;
+  gap: var(--sidepanel-gap);
+  min-height: 0;
+  padding: var(--sidepanel-gap) 0 var(--sidepanel-gap) var(--sidepanel-gap);
+  border-radius: var(--sidepanel-body-radius);
+  background: var(--sidepanel-body-bg);
+}
+.rail {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: var(--sidepanel-gap);
+  padding: var(--sidepanel-gap);
+  overflow: hidden;
+  border-radius: var(--sidepanel-card-radius);
+  background: var(--sidepanel-bg);
+}
+.item {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: var(--sidepanel-rail-item-size);
+  height: var(--sidepanel-rail-item-size);
+  padding: 0 var(--inset-sm);
+  border-radius: var(--sidepanel-card-radius);
+  text-align: center;
+  color: var(--sidepanel-label-fg);
+  transition: background-color 0.2s ease-out, color 0.2s ease-out;
+}
+.item > span:first-child {
+  display: flex;
+  align-items: center;
+}
+.item[data-state="hover"] > span:first-child {
+  color: var(--sidepanel-rail-item-icon-fg-hover);
+}
+.item[data-state="focus"] {
+  outline: var(--line-focus) solid var(--sidepanel-outline-focus);
+  outline-offset: calc(var(--line-focus) * -1);
+}
+.item[data-read] {
+  background: var(--sidepanel-rail-item-bg-selected);
+  color: var(--sidepanel-rail-item-fg-selected);
+}
+.item[data-read] .label {
+  font-weight: 600;
+}
+.badge {
+  display: grid;
+  place-items: center;
+  min-width: 24px;
+  height: 20px;
+  margin-left: -10px;
+  padding: 0 var(--gap-xs);
+  border-radius: var(--radius-pill);
+  background: var(--sidepanel-badge-bg);
+  color: var(--sidepanel-badge-fg);
+}
+.cards {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: var(--sidepanel-card-radius) 0 0 var(--sidepanel-card-radius);
+}
+.roll {
+  display: flex;
+  position: relative;
+  flex-direction: column;
+  gap: var(--sidepanel-gap);
+  margin-right: var(--sidepanel-gap); /* the scrollbar lies beside the cards */
+  transition: transform 0.7s var(--move);
+}
+.thumb {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: var(--sidepanel-gap);
+  border-radius: var(--radius-pill);
+  background: var(--sidepanel-scrollbar-bg);
+  transition: transform 0.7s var(--move);
+}
+
+.card {
+  flex: none;
+  border-radius: var(--sidepanel-card-radius);
+  background: var(--sidepanel-card-bg);
+}
+.cardHead {
+  display: flex;
+  position: relative;
+  box-sizing: content-box;
+  align-items: center;
+  gap: var(--gap-sm);
+  min-height: var(--sidepanel-card-header-height);
+  padding: 0 var(--sidepanel-card-padding) var(--line-default);
+}
+.cardHead::after {
+  content: "";
+  position: absolute;
+  inset: auto var(--inset-sm) 0;
+  height: var(--line-default);
+  background: var(--sidepanel-card-header-border);
+}
+.cardHead > b {
+  flex: 1;
+  min-width: 0;
+}
+.cardBody {
+  display: grid;
+  gap: var(--sidepanel-card-gap);
+  padding: var(--sidepanel-card-padding);
+}
+
+/* A label over a value on a dotted line, one or two to a row. */
+.over {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-xs);
+  color: var(--sidepanel-label-fg);
+}
+.fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--sidepanel-field-width);
+  column-gap: var(--sidepanel-field-gap);
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-xs);
+  width: var(--sidepanel-field-width);
+  min-width: 0;
+}
+.field[data-wide] {
+  width: auto;
+}
+.field[data-wide]:only-child {
+  grid-column: 1 / -1;
+}
+.value {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  gap: var(--gap-sm);
+  min-height: var(--sidepanel-field-height);
+  padding: 10px 0;
+  background: repeating-linear-gradient(90deg, var(--sidepanel-field-border) 0 1px, transparent 1px 3px, var(--sidepanel-field-border) 3px 4px) 0 100% / 100% 1px no-repeat;
+}
+.value > span {
+  min-width: 0;
+}
+.value[data-tone="success"] {
+  color: var(--sidepanel-field-fg-success);
+}
+.value[data-tone="danger"] {
+  color: var(--sidepanel-field-fg-danger);
+}
+.card[data-inset] .value:not([data-is="icon"], [data-is="score"]) {
+  padding-left: var(--inset-sm);
+}
+.value[data-is="icon"] {
+  align-items: center;
+  padding-right: var(--inset-sm);
+}
+.goal {
+  color: var(--sidepanel-field-goal-fg);
+}
+.value[data-is="media"] {
+  align-items: center;
+  gap: var(--gap-xs);
+  padding-block: var(--inset-sm);
+}
+.value[data-is="score"] {
+  align-items: center;
+  padding: 0 0 0 2px;
+  background: none;
+}
+.scoreRest,
+.scoreDone {
+  stroke: var(--sidepanel-score-track-bg);
+  stroke-width: 5.33px;
+}
+.scoreDone {
+  stroke: var(--sidepanel-score-bg);
+}
+.face {
+  flex: none;
+  width: var(--sidepanel-title-avatar-size);
+  height: var(--sidepanel-title-avatar-size);
+  border-radius: var(--sidepanel-title-avatar-radius);
+  object-fit: cover;
+}
+.chip {
+  padding: 2px var(--gap-xs);
+  border-radius: var(--radius-control);
+  background: var(--sidepanel-chip-bg);
+  box-shadow: var(--sidepanel-chip-shadow);
+}
+
+/* Progress, chart, choice, text and link. */
+.progress {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content;
+  gap: var(--sidepanel-block-gap);
+  margin-top: var(--gap-sm);
+  padding-right: var(--inset-md);
+}
+.bar {
+  position: relative;
+  height: var(--icon-lg);
+  margin: var(--gap-xs) 0 6px;
+  border-radius: var(--radius-control);
+  background: var(--sidepanel-progress-track-bg);
+}
+.fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: var(--radius-control) 0 0 var(--radius-control);
+  background: var(--sidepanel-progress-bg);
+}
+.knob {
+  display: grid;
+  position: absolute;
+  top: calc(50% - var(--sidepanel-progress-knob-size) / 2);
+  place-items: center;
+  width: var(--sidepanel-progress-knob-size);
+  height: var(--sidepanel-progress-knob-size);
+  margin-left: calc(var(--sidepanel-progress-knob-size) / -2);
+  border-radius: var(--radius-pill);
+  background: var(--sidepanel-progress-knob-bg);
+  color: var(--sidepanel-progress-knob-fg);
+}
+.knob[data-state="hover"] {
+  background: var(--sidepanel-progress-knob-bg-hover);
+}
+.hint {
+  font: 400 10px/12px var(--family);
+  letter-spacing: 0;
+  text-align: center;
+  color: var(--sidepanel-label-fg);
+}
+.sum {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: -2px;
+}
+.chart {
+  display: block;
+  width: calc(100% + 12px);
+  height: auto;
+  font: 500 10px/12px var(--family);
+  letter-spacing: 0;
+  fill: var(--sidepanel-label-fg);
+}
+.chart path {
+  fill: none;
+  stroke-width: 1px;
+}
+.chart .area {
+  fill: var(--sidepanel-chart-area-bg);
+}
+.gridRow {
+  stroke: var(--sidepanel-chart-row-border);
+}
+.gridColumn {
+  stroke: var(--sidepanel-chart-column-border);
+}
+.axis,
+.pace {
+  stroke: var(--sidepanel-chart-axis-border);
+}
+.pace {
+  stroke-dasharray: 8 8;
+  stroke-dashoffset: 4;
+}
+.valueLine {
+  stroke: var(--sidepanel-chart-line-border);
+}
+.dot {
+  fill: var(--sidepanel-chart-line-border);
+}
+.choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-sm) 64px;
+  margin-top: var(--sidepanel-block-gap);
+}
+.radio {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-sm);
+}
+.radio i {
+  flex: none;
+  width: 16.67px;
+  height: 16.67px;
+  margin: 1.665px;
+  border-radius: var(--radius-pill);
+  box-shadow: inset 0 0 0 1.67px var(--sidepanel-choice-fg);
+}
+.radio i[data-picked] {
+  background: var(--sidepanel-choice-fg-selected);
+  box-shadow: inset 0 0 0 1.67px var(--sidepanel-choice-fg-selected), inset 0 0 0 4.17px var(--sidepanel-card-bg);
+}
+/* An option that says more about itself. */
+.option {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.option i {
+  margin-top: 2px;
+}
+.option > span {
+  display: grid;
+  justify-items: start;
+}
+.option .label {
+  margin: 2px 0 8px;
+  color: var(--sidepanel-label-fg);
+}
+.option .chip {
+  margin: 0;
+  padding: 3px 8px;
+  color: inherit;
+}
+.text {
+  padding: var(--inset-sm);
+}
+.over + .text {
+  padding: var(--sidepanel-block-gap) var(--gap-xs) var(--gap-xs) 0;
+}
+.link {
+  color: var(--sidepanel-link-fg);
+}
+.go {
+  display: flex;
+  justify-self: end;
+  align-items: center;
+  height: var(--control-md);
+  color: var(--sidepanel-link-fg);
+}
+.chartBox + .go {
+  margin-top: calc(var(--sidepanel-card-gap) * -1); /* it belongs to the chart, so it follows without the gap */
+}
+.go b {
+  margin-right: var(--gap-xs);
+}
+
+/* Rabbit's Button stands in the head of a card. */
+.button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--gap-sm);
+  height: var(--control-sm);
+  padding: 0 16px 0 12px;
+  border-radius: var(--radius-control);
+  background: #1565bc;
+  font-weight: 600;
+  color: #fff;
+  transition: background-color 0.5s ease-out;
+}
+
+/* ─── SidepanelHeader ─── */
+
+.header {
+  position: relative;
+  padding: var(--sidepanel-header-padding-top) var(--sidepanel-header-padding-x) var(--sidepanel-header-padding-bottom);
+  background: var(--sidepanel-header-bg);
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--sidepanel-header-action-gap);
+  min-height: calc(var(--sidepanel-header-height) - var(--sidepanel-header-eyebrow-height));
+}
+.row.top {
+  gap: var(--sidepanel-header-gap);
+  height: var(--sidepanel-header-eyebrow-height);
+  min-height: 0;
+}
+.top > span:first-child {
+  flex: 1;
+  color: var(--sidepanel-header-eyebrow-fg);
+}
+.nav {
+  display: flex;
+  gap: var(--sidepanel-header-nav-gap);
+}
+.header[data-type="onscroll"] {
+  border-bottom: var(--line-default) solid var(--sidepanel-header-onscroll-border);
+  box-shadow: var(--sidepanel-header-onscroll-shadow);
+}
+.header[data-type="onscroll"] .row:not(.top) {
+  min-height: calc(var(--sidepanel-header-onscroll-height) - var(--sidepanel-header-eyebrow-height));
+}
+.header[data-type="extended"] .row {
+  min-height: var(--sidepanel-header-extended-height);
+}
+.stack {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.control {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--sidepanel-header-action-size);
+  height: var(--sidepanel-header-action-size);
+  border-radius: var(--sidepanel-title-radius);
+  color: var(--sidepanel-header-icon-fg);
+}
+.control svg {
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+}
+.control[data-is="back"] {
+  width: var(--sidepanel-header-back-size);
+  height: var(--sidepanel-header-back-size);
+}
+.nav .control {
+  width: var(--sidepanel-header-nav-size);
+  height: var(--sidepanel-header-nav-size);
+}
+.crumbs {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-xs);
+  height: calc(var(--sidepanel-header-extended-height) - var(--sidepanel-title-extended-height));
+  white-space: nowrap;
+  color: var(--sidepanel-breadcrumb-fg);
+}
+.crumbs svg {
+  width: 12px;
+  height: 12px;
+}
+.crumb {
+  color: var(--sidepanel-breadcrumb-link-fg);
+}
+.current {
+  color: var(--sidepanel-breadcrumb-current-fg);
+}
+.tag {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: var(--radius-control);
+  background: #ebeff3;
+  color: #666;
+}
+
+/* ─── SidepanelTitle ─── */
+
+.title {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--sidepanel-title-avatar-gap);
+  min-width: 0;
+  height: var(--sidepanel-title-height);
+  margin-left: calc(var(--sidepanel-title-padding-x) * -1);
+  padding: 0 var(--sidepanel-title-padding-x);
+  border: var(--line-default) solid transparent;
+  border-radius: var(--sidepanel-title-radius);
+  white-space: nowrap;
+}
+.title[data-size="extended"] {
+  flex: none;
+  height: var(--sidepanel-title-extended-height);
+}
+.title[data-size="onscroll"] {
+  height: var(--sidepanel-title-onscroll-height);
+}
+.title[data-state="hover"] {
+  border-color: var(--sidepanel-title-border-hover);
+  background: var(--sidepanel-title-bg-hover);
+}
+.title[data-state="focus"] {
+  border-color: var(--sidepanel-title-border-focus);
+  background: var(--sidepanel-header-bg);
+  box-shadow: inset 0 0 0 calc(var(--sidepanel-title-border-width-focus) - var(--line-default)) var(--sidepanel-title-border-focus);
+}
+.title [data-empty] {
+  color: var(--sidepanel-title-placeholder-fg);
+}
+.avatar {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: var(--sidepanel-title-avatar-size);
+  height: var(--sidepanel-title-avatar-size);
+  border-radius: var(--sidepanel-title-avatar-radius);
+  background: var(--sidepanel-title-avatar-bg);
+  font: 600 10px/1 var(--family);
+  color: var(--sidepanel-title-avatar-fg);
+}
