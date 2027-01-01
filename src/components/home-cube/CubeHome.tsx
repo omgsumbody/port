@@ -17,6 +17,7 @@ import { WORK } from "./work";
 import { createMotion, type Hit, type Motion, type Room } from "./motion";
 import { LETTERING } from "./lettering";
 import { letteringOutline, roundedBox } from "./outlines";
+import { HOME } from "./pages";
 import { BIGGEST, createSize } from "./size";
 import { onPhone, u, unit, usePhone } from "./units";
 import s from "./home.module.css";
@@ -71,6 +72,9 @@ type Props = {
   /** Nobody is here yet: it gets ready, and stands still. */
   asleep: boolean;
 };
+// Whoever comes to the home page first waits for the cube. So it is on its way while the page is still waking up.
+if (typeof window !== "undefined" && window.location.pathname === HOME) import("./cube").catch(() => {});
+
 /** What it takes to open a block's story. */
 type Told = { Shown: ComponentType<ComponentProps<typeof HomeStory>>; stories: ComponentProps<typeof HomeStory>["stories"] };
 
@@ -587,16 +591,20 @@ export default function CubeHome({ menu, onReady, onLoaded, asleep }: Props) {
           const onPoint = () => {
             if (onPhone()) return;
             pointAt.current(i);
-            popups.current[i]?.load(); // the film is there by the time it is wanted
+            popups.current.forEach((popup, n) => (n === i ? popup?.load() : popup?.drop())); // the film is there by the time it is wanted
+          };
+          const onPass = () => {
+            pointAt.current(-1);
+            popups.current[i]?.drop(); // unless it has been opened
           };
           const shared = {
             "data-solid": `block-${i}`,
             className: `${s.block} outline-offset-4 focus-visible:outline-2 focus-visible:outline-[#1b2330]`,
             style: { ["--place" as string]: i },
             onPointerEnter: onPoint,
-            onPointerLeave: (e: { pointerType: string }) => e.pointerType === "mouse" && pointAt.current(-1),
+            onPointerLeave: (e: { pointerType: string }) => e.pointerType === "mouse" && onPass(),
             onFocus: onPoint,
-            onBlur: () => onPhone() || pointAt.current(-1),
+            onBlur: () => onPhone() || onPass(),
           };
           const label = <span className={s.label}>{name}</span>;
           return href ? (

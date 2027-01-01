@@ -10,7 +10,8 @@ const inter = Inter({
   subsets: ["latin"],
 });
 
-// v2 editorial fonts — only the cuts DESIGN.md calls for, to keep payload small
+// The home page, About and the case studies are set in Inter. The others are only for the stories and for Review Settings on a
+// phone, so they aren't preloaded: a browser fetches them where something is set in them.
 const anthropicSerif = localFont({
   src: [
     {
@@ -26,6 +27,7 @@ const anthropicSerif = localFont({
   ],
   variable: "--font-anthropic-serif",
   display: "swap",
+  preload: false,
 });
 
 const anthropicSans = localFont({
@@ -48,6 +50,7 @@ const anthropicSans = localFont({
   ],
   variable: "--font-anthropic-sans",
   display: "swap",
+  preload: false,
 });
 
 const perfectlyNineties = localFont({
@@ -104,6 +107,7 @@ const perfectlyNineties = localFont({
     },
   ],
   variable: "--font-perfectly-nineties",
+  preload: false,
 });
 
 export const metadata: Metadata = {

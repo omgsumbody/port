@@ -41,7 +41,7 @@ export type Page = {
   /** When whatever comes before a rehearsal has loaded. */
   loaded: Promise<void>;
 };
-export type Opens = { open: () => void; load: () => void; /** At once, as the page behind goes. */ shut: () => void };
+export type Opens = { open: () => void; load: () => void; drop: () => void; /** At once, as the page behind goes. */ shut: () => void };
 
 type Props = {
   ref: Ref<Opens>;
@@ -66,8 +66,22 @@ export default function Popup({ ref, name, film, href, place, page, onLeave }: P
   /** When nothing in it moves any more. */
   const settled = () => Promise.allSettled(dialogRef.current!.getAnimations({ subtree: true }).map((a) => a.finished));
 
+  /** The film sets out. */
   const load = () => {
-    if (videoRef.current) videoRef.current.preload = "auto";
+    const video = videoRef.current;
+    if (!video || !film.src || video.src) return;
+    video.src = film.src;
+    video.preload = "auto";
+  };
+  /**
+   * And it comes no further, unless it is being watched. A browser goes on loading a film that is only paused, and then the one
+   * that somebody wants to see has to share the connection with it. What is there already stays in the browser's cache.
+   */
+  const drop = () => {
+    const video = videoRef.current;
+    if (!video?.src || dialogRef.current!.open) return;
+    video.removeAttribute("src");
+    video.load();
   };
 
   const open = async () => {
@@ -93,13 +107,12 @@ export default function Popup({ ref, name, film, href, place, page, onLeave }: P
   };
 
   const done = () => {
-    const [dialog, video] = [dialogRef.current!, videoRef.current!];
+    const dialog = dialogRef.current!;
     if (!dialog.dataset.state) return;
     delete dialog.dataset.state;
     page.current.go();
     dialog.close();
-    video.pause();
-    video.currentTime = 0;
+    drop();
   };
   const close = async () => {
     const dialog = dialogRef.current!;
@@ -110,7 +123,16 @@ export default function Popup({ ref, name, film, href, place, page, onLeave }: P
     done();
   };
 
-  useImperativeHandle(ref, () => ({ open, load, shut: done }));
+  useImperativeHandle(ref, () => ({ open, load, drop, shut: done }));
+
+  // Away from the page it would still go on loading for a while, next to whatever comes after this page.
+  useEffect(() => {
+    const video = videoRef.current!;
+    return () => {
+      video.removeAttribute("src");
+      video.load();
+    };
+  }, []);
 
   // The first time a browser draws something like this it has to get ready for it, which can take it a third of a second.
   // So it opens once as soon as its pictures are there, usually under the page loader or behind About, far too faint to be seen.
@@ -201,7 +223,6 @@ export default function Popup({ ref, name, film, href, place, page, onLeave }: P
               borderRadius: u(CORNER - FRAME),
               background: `#eceae5 url(${film.still}) center / cover`, // whenever the browser has no picture of the film at hand
             }}
-            src={film.src}
             poster={film.still}
             preload="none"
             muted
