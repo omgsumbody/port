@@ -2,7 +2,7 @@ import FooterLeo from "./FooterLeo";
 
 const SOCIALS = [
   { label: "LinkedIn", href: "https://www.linkedin.com/in/harshapeddinti/" },
-  { label: "X", href: "https://x.com/omgsumbody" },
+  { label: "X", href: "https://x.com/surelyharsha" },
 ];
 
 // The collage's own background, so the image runs into the section without a seam.

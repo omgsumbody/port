@@ -85,7 +85,7 @@ export default function AboutIntro({ later }: { later: (work: () => Promise<void
           LinkedIn
         </HoverCard>{" "}
         or{" "}
-        <HoverCard href="https://x.com/omgsumbody" title="Harsha" meta="X · @omgsumbody" logo="/about/styles/photo.webp" body="Chronically online. Design, games and whatever I am building this week.">
+        <HoverCard href="https://x.com/surelyharsha" title="Harsha" meta="X · @surelyharsha" logo="/about/styles/photo.webp" body="Chronically online. Design, games and whatever I am building this week.">
           X
         </HoverCard>{" "}
         before you talk yourself out of it.

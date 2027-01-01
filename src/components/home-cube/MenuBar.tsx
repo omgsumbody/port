@@ -10,7 +10,7 @@ import { onPhone, px, TEXT, u, unit } from "./units";
 export const MENU = [
   { label: "About", href: "/about" },
   { label: "LinkedIn", href: "https://www.linkedin.com/in/harshapeddinti/", away: true, tucked: true },
-  { label: "Twitter", href: "https://x.com/omgsumbody", away: true, tucked: true },
+  { label: "Twitter", href: "https://x.com/surelyharsha", away: true, tucked: true },
   { label: "Resume", href: "/Harsha_Peddinti.pdf", away: true, pill: true },
 ];
 const PLAIN = "#f0dfca"; // the pill that one always has, in the cream of the signs in the blocks

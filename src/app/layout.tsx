@@ -121,7 +121,7 @@ export const metadata: Metadata = {
   // A shared link (X, WhatsApp, LinkedIn) shows src/app/opengraph-image.jpg with the title and description of its own page.
   metadataBase: new URL("https://www.harshapeddinti.in"),
   openGraph: { type: "website", siteName: "Harsha Peddinti" },
-  twitter: { card: "summary_large_image", site: "@omgsumbody", creator: "@omgsumbody" },
+  twitter: { card: "summary_large_image", site: "@surelyharsha", creator: "@surelyharsha" },
 };
 
 export default function RootLayout({

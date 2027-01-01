@@ -25,7 +25,7 @@ export default function FooterBar() {
             </div>
           </a>
           <a
-            href="https://x.com/omgsumbody"
+            href="https://x.com/surelyharsha"
             target="_blank"
             rel="noopener noreferrer"
             className="cursor-pointer hover:opacity-75 transition-opacity"
