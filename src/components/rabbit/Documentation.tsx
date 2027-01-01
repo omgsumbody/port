@@ -33,16 +33,16 @@ export default function Documentation() {
         <Spec />
         <Summarize sub title="Dev handoff" short="Engineers get the Figma link and a sync. The spec is made of token names, so there is nothing left to measure.">
           <p>
-            Engineers get the Figma link and a sync. What they find there is a name for each value: the drawer isn’t 560 pixels wide, it is
-            drawer/width/md. So there is nothing to measure, and a new width only has to be changed in one place.
+            Engineers get the Figma link and a sync. What they find there is a name for each value, not a number: the space inside a card is
+            card/padding/md. So there is nothing to measure, and a new padding only has to be changed in one place.
           </p>
         </Summarize>
         <Facts
           rows={[
-            ["Width", "drawer/width/md, applied 638 times in 2026"],
-            ["Background", "drawer/bg/surface, applied 801 times"],
-            ["Behind it", "The effect style Elevation / Drawer Overlay, applied 546 times"],
-            ["Comes in", "225 ms, and leaves in 195 ms"],
+            ["Padding", "card/padding/md, applied 716 times in 2026"],
+            ["Background", "card/bg/default, applied 1,079 times"],
+            ["Shadow", "The effect style Elevation / Card Shadow, applied 629 times"],
+            ["Size", "SM, MD with a trend, LG with a line"],
           ]}
         />
       </Sub>

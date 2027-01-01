@@ -1287,51 +1287,118 @@
   background: #3f3f3f;
 }
 
-/* ─── The drawer and its three widths ─── */
+/* ─── The KPI card and its three sizes ─── */
 
+/* A page with cards on it. The others make room for the one that is pulled. */
 .spec {
   height: calc(var(--k) * 440);
   overflow: hidden;
   border-radius: inherit;
 }
-.spec > div:first-child {
+.spec > div {
+  display: flex;
   position: absolute;
   inset: calc(var(--k) * 24);
-  padding: calc(var(--k) * 28);
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: calc(var(--k) * 24);
+  padding: calc(var(--k) * 36);
+  overflow: hidden;
   border-radius: calc(var(--k) * 10);
   background: #fff;
 }
-.spec > div:first-child i {
-  display: block;
-  height: calc(var(--k) * 10);
-  margin-bottom: calc(var(--k) * 26);
-  border-radius: 99px;
-  background: #ebeff3;
+.spec > div > i {
+  flex: 1 1 calc(var(--k) * 120);
+  height: calc(var(--k) * 120);
+  border-radius: calc(var(--k) * 10);
+  background: #f3f5f8;
 }
-/* The drawer lies on the screen, and the screen under it is dimmed. */
-.spec > div:first-child::after {
+.spec > div > i:first-of-type {
+  flex-basis: calc(100% - var(--k) * (var(--wide) + 25));
+  height: calc(var(--k) * var(--high));
+}
+.spec > div > i:nth-of-type(n + 2) {
+  margin-top: calc(var(--k) * 34);
+}
+.spec > div > div {
+  position: relative;
+  flex: none;
+  width: calc(var(--k) * var(--wide));
+  height: calc(var(--k) * var(--high));
+}
+/* Its padding is hatched: that is what the name under it stands for. */
+.spec > div > div > div {
+  position: absolute;
+  inset: 0;
+  border-radius: calc(var(--k) * 10);
+  background: #fff;
+  box-shadow: 0 0 0 calc(var(--k) * 1) rgb(27 35 48 / 0.08), 0 calc(var(--k) * 8) calc(var(--k) * 24) rgb(27 35 48 / 0.1);
+}
+.spec > div > div > div::before,
+.spec > div > div > div::after {
   content: "";
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: rgb(27 35 48 / 0.28);
+  background: repeating-linear-gradient(135deg, rgb(50 56 70 / 0.32) 0 1.5px, rgb(50 56 70 / 0.07) 1.5px 6px);
+  opacity: 0;
+  transition: opacity 0.25s ease-out;
 }
-.spec > div:last-child {
-  --w: calc((100% - var(--k) * 48) * var(--wide));
-  position: absolute;
-  inset: calc(var(--k) * 24) calc(var(--k) * 24) calc(var(--k) * 24) auto;
-  width: var(--w);
-  transition: width 0.4s var(--move);
+.spec > div > div > div::after {
+  inset: calc(var(--k) * 26);
+  border-radius: 0;
+  background: #fff;
 }
-.spec[data-held] > div:last-child {
-  transition: none;
+.spec:not([data-held]) [data-at="1"] > div::before,
+.spec:not([data-held]) [data-at="1"] > div::after {
+  opacity: 1;
+  transition-delay: 0.25s;
 }
-.spec > div:last-child > button {
-  display: grid;
+.spec :is(span, b, em, svg) {
   position: absolute;
   z-index: 1;
-  top: calc(50% - var(--k) * 26);
-  left: calc(var(--k) * -20);
+  left: calc(var(--k) * 26);
+  font-style: normal;
+  line-height: 1;
+  white-space: nowrap;
+}
+.spec span {
+  top: calc(var(--k) * 30);
+  font-size: calc(var(--k) * 16);
+  color: #666;
+}
+.spec b {
+  top: calc(var(--k) * 62);
+  font-size: calc(var(--k) * (8 + var(--high) * 0.28));
+  letter-spacing: -0.02em;
+  color: #1b2330;
+}
+.spec em {
+  bottom: calc(var(--k) * 29);
+  font-size: calc(var(--k) * 15);
+  font-weight: 600;
+  color: #1a5724;
+}
+.spec svg {
+  right: calc(var(--k) * 30);
+  bottom: calc(var(--k) * 46);
+  left: auto;
+  width: calc(var(--k) * var(--wide) * 0.53); /* never into the number */
+  height: auto;
+}
+.spec :is(em, svg) {
+  transition: opacity 0.25s ease-out, width 0.4s var(--move);
+}
+.spec [data-at="0"] em,
+.spec :is([data-at="0"], [data-at="1"]) svg {
+  opacity: 0;
+}
+.spec > div > div > button {
+  display: grid;
+  position: absolute;
+  z-index: 2;
+  top: calc(50% - var(--k) * 20);
+  right: calc(var(--k) * -20);
   place-items: center;
   width: calc(var(--k) * 40);
   height: calc(var(--k) * 40);
@@ -1341,102 +1408,38 @@
   cursor: ew-resize;
   touch-action: none;
 }
-.spec > div:last-child > button::before {
+.spec button svg {
+  position: static;
+  width: auto;
+  opacity: 1 !important;
+}
+.spec > div > div > button::before {
   content: "";
   position: absolute;
-  inset: calc(var(--k) * -170) calc(var(--k) * 8);
+  inset: calc(var(--k) * -70) calc(var(--k) * 4);
 }
-.spec > div:last-child > p {
-  display: flex;
+.spec p {
   position: absolute;
   z-index: 1;
-  bottom: calc(var(--k) * 18);
-  right: calc(100% + var(--k) * 14);
-  gap: calc(var(--k) * 8);
+  top: calc(100% + var(--k) * 14);
+  left: 0;
   padding: calc(var(--k) * 4) calc(var(--k) * 12);
   border-radius: calc(var(--k) * 6);
   background: #323846;
-  white-space: nowrap;
-  color: #fff;
-}
-.spec > div:last-child > p > b {
-  color: #fff;
-}
-.spec p span {
-  color: rgb(255 255 255 / 0.7);
-}
-.spec > div:last-child > div {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: calc(var(--k) * 16);
-  align-content: start;
-  height: 100%;
-  padding: calc(var(--k) * 24) calc(var(--k) * 28);
-  border-radius: calc(var(--k) * 12) calc(var(--k) * 10) calc(var(--k) * 10) calc(var(--k) * 12);
-  background: #fff;
-}
-.spec h4,
-.spec footer {
-  display: flex;
-  grid-column: 1 / -1;
-  align-items: center;
-  justify-content: space-between;
-  font-size: calc(var(--k) * 18);
   font-weight: 600;
   white-space: nowrap;
-}
-.spec h4 {
-  margin-bottom: calc(var(--k) * 4);
-}
-.spec footer {
-  position: absolute;
-  right: calc(var(--k) * 28);
-  bottom: calc(var(--k) * 24);
-  gap: calc(var(--k) * 10);
-  font-size: calc(var(--k) * 14);
-}
-.spec em {
-  padding: calc(var(--k) * 8) calc(var(--k) * 18);
-  border: calc(var(--k) * 1.3) solid #1565bc;
-  border-radius: calc(var(--k) * 4);
-  font-style: normal;
-  color: #1565bc;
-}
-.spec em:last-child {
-  background: #1565bc;
   color: #fff;
 }
-.spec div > span {
-  grid-column: span 1;
-  white-space: nowrap;
-  color: #666;
+.spec > div > div,
+.spec > div > i,
+.spec b {
+  transition: width 0.4s var(--move), height 0.4s var(--move), flex-basis 0.4s var(--move), font-size 0.4s var(--move);
 }
-.spec div > span:nth-of-type(-n + 2),
-.spec [data-at="0"] > span {
-  grid-column: 1 / -1;
+.spec[data-held] :is(div, i, b) {
+  transition: none;
 }
-.spec [data-at="2"] > span:nth-of-type(-n + 2) {
-  grid-column: span 1;
-}
-.spec span i {
-  display: block;
-  height: calc(var(--k) * 34);
-  margin-top: calc(var(--k) * 3);
-  padding: 0 calc(var(--k) * 10);
-  overflow: hidden;
-  border: calc(var(--k) * 1.1) solid #cfd7df;
-  border-radius: calc(var(--k) * 4);
-  font-size: calc(var(--k) * 14);
-  line-height: calc(var(--k) * 32);
-  font-style: normal;
-  color: #323846;
-}
-.spec [data-at="0"] span i {
-  height: calc(var(--k) * 28);
-  line-height: calc(var(--k) * 26);
-}
-.spec [data-at="0"] {
-  gap: calc(var(--k) * 9) calc(var(--k) * 16) !important;
+.spec[data-held] svg {
+  transition: opacity 0.25s ease-out;
 }
 
 /* What can be typed into, as it looks in the product. */
