@@ -11,8 +11,16 @@ import type { Story } from "./types";
 
 type Told = { Player: typeof StoryPlayer; Footer: typeof import("./StoryFooter").default; stories: Story[] };
 
-const told = (href: string): Promise<Told> =>
-  Promise.all([import("./StoryPlayer"), import("./StoryFooter"), WORK.find((work) => work.href === href)!.story!()]).then(([{ default: Player }, { default: Footer }, story]) => ({ Player, Footer, stories: [story] }));
+/** The case studies that don't have a phone layout yet. */
+export const STORY_ROUTES = ["/mesh-ai", "/rabbit"];
+
+const asked: Record<string, Promise<Told>> = {};
+const told = (href: string) =>
+  (asked[href] ??= Promise.all([import("./StoryPlayer"), import("./StoryFooter"), WORK.find((work) => work.href === href)!.story!()]).then(
+    ([{ default: Player }, { default: Footer }, story]) => ({ Player, Footer, stories: [story] }),
+  ));
+// Whoever opens such a link on a phone waits for the story. So it is on its way while the page is still waking up.
+if (typeof window !== "undefined" && STORY_ROUTES.includes(window.location.pathname) && onPhone()) told(window.location.pathname).catch(() => {});
 
 /** What a case study without a phone layout shows on a phone: its story. Whoever closes it comes to the home page. */
 export default function StoryInstead({ href }: { href: string }) {

@@ -6,6 +6,10 @@ const nextConfig: NextConfig = {
     formats: ["image/avif", "image/webp"],
     minimumCacheTTL: 60 * 60 * 24 * 30,
   },
+  // Where the home page was while it was being made.
+  async redirects() {
+    return [{ source: "/home-lab", destination: "/", permanent: false }];
+  },
   // Addresses of three words or more that nothing else answers. Everything else keeps the normal 404.
   async rewrites() {
     return {
