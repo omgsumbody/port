@@ -4,12 +4,14 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import Cookies from "@/components/track/Cookies";
 import { useReading } from "@/components/track/reading";
-import Pic from "@/components/v2/Pic";
 
 // Phone layout: a timed splash explaining this is the short version, one screen of
 // summary per section, then a nudge to open the full study on a laptop.
 
-const A = "/assets/Review settings";
+// The screens are made for this page beforehand, each as it is cut here: making a big one small when somebody asks for it took
+// up to seven seconds.
+const screen = (name: string) => `/review-settings/phone/${name}.webp`;
+const SCREEN = "absolute inset-0 size-full object-cover object-left-top";
 const SPLASH_MS = 4200;
 
 function Laptop({ size = 40, stroke = 1.5 }: { size?: number; stroke?: number }) {
@@ -109,13 +111,13 @@ const STATS: [string, string, string][] = [
 ];
 
 const TILES: [string, string][] = [
-  ["ex2.png", "Frequency, duration and type, up front"],
-  ["ex5.png", "Letting the machine carry the maths"],
-  ["ex6.png", "Score visibility by employee type"],
-  ["ex7.png", "Calibration and scoring inside every cycle"],
-  ["ex8.png", "Skip ahead, then see the whole cycle"],
-  ["ex9.png", "Edge cases, then one summary to launch"],
-  ["ex10.png", "A command centre for every cycle"],
+  ["ex2", "Frequency, duration and type, up front"],
+  ["ex5", "Letting the machine carry the maths"],
+  ["ex6", "Score visibility by employee type"],
+  ["ex7", "Calibration and scoring inside every cycle"],
+  ["ex8", "Skip ahead, then see the whole cycle"],
+  ["ex9", "Edge cases, then one summary to launch"],
+  ["ex10", "A command centre for every cycle"],
 ];
 
 export default function MobileSummary() {
@@ -151,7 +153,11 @@ export default function MobileSummary() {
         <section aria-label="Overview" data-part="" className="flex flex-col gap-5 px-5 pt-5">
           <figure className="m-0 h-[200px] overflow-hidden rounded-[18px] bg-stone pt-6 pl-6">
             <div className="relative h-full w-full overflow-hidden rounded-tl-[10px] border border-chalk">
-              <Pic src={`${A}/ex3.png`} alt="The redesigned review cycle setup with Views" sizes="100vw" priority className="object-cover object-left-top" />
+              <picture>
+                {/* Not on a laptop, where this whole page is hidden. */}
+                <source media="(width >= 48rem)" srcSet="data:," />
+                <img src={screen("ex3")} alt="The redesigned review cycle setup with Views" className={SCREEN} draggable={false} fetchPriority="high" />
+              </picture>
             </div>
           </figure>
           <div className="flex flex-col gap-3 pt-2">
@@ -291,11 +297,12 @@ export default function MobileSummary() {
         <Section title="Design & Iteration">
           <P>I mapped several journeys, wireframed the flow and worked it through with the founders, product and tech leads.</P>
           <div className="no-scrollbar -mx-5 mt-2 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 pb-1">
-            {TILES.map(([file, title], i) => (
-              <figure key={file} className="m-0 flex w-[280px] shrink-0 snap-start flex-col gap-3">
+            {TILES.map(([name, title], i) => (
+              <figure key={name} className="m-0 flex w-[280px] shrink-0 snap-start flex-col gap-3">
                 <div className="h-[190px] overflow-hidden rounded-card bg-stone pt-5 pl-5">
                   <div className="relative h-full w-full overflow-hidden rounded-tl-lg border border-chalk">
-                    <Pic src={`${A}/${file}`} alt={title} sizes="280px" className="object-cover object-left-top" />
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={screen(name)} alt={title} className={SCREEN} draggable={false} loading="lazy" decoding="async" />
                   </div>
                 </div>
                 <figcaption className="flex gap-2 text-[15px] leading-[1.4]">

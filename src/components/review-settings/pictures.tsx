@@ -74,5 +74,13 @@ type Props = Omit<React.ComponentProps<"img">, "src" | "width" | "height"> & {
 };
 export function Picture({ name, alt, soon, ...more }: Props) {
   const [width, height] = SIZES[name];
-  return <img src={source(name)} alt={alt} width={width} height={height} loading={soon ? "eager" : "lazy"} decoding="async" {...more} />;
+  const img = <img src={source(name)} alt={alt} width={width} height={height} loading={soon ? "eager" : "lazy"} decoding="async" {...more} />;
+  if (!soon) return img;
+  // A phone gets another page (MobileSummary), and would fetch these for nothing.
+  return (
+    <picture className="contents">
+      <source media="(width < 48rem)" srcSet="data:," />
+      {img}
+    </picture>
+  );
 }
