@@ -62,6 +62,9 @@ const recess = (p: Plastic): CSSProperties => ({
   boxShadow: `inset 0 2px 3px rgba(${p.shade}, 0.22), inset 0 -1px 0 rgba(255,255,255,0.6)`,
 });
 
+// The printed label's edge, where it meets the recess.
+const LABEL_EDGE = "0 1px 0 rgba(255,255,255,0.7), 0 0 0 1px rgba(60,52,36,0.06)";
+
 const MODAL_BACKDROP =
   "fixed inset-0 z-[99] backdrop-blur-sm bg-[url('/assets/Landing/cards%20exp/modalbg.svg')] bg-cover bg-center bg-fixed";
 
@@ -97,6 +100,38 @@ const rest = (cart: HTMLElement) => {
 };
 
 type ModalState = { revealed: boolean; onClose: () => void };
+
+/** A muted loop that plays only while it is near the screen, and not at all with reduced motion. */
+function LoopVideo({ src, poster, className = "" }: { src: string; poster?: string; className?: string }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    const video = ref.current;
+    if (!video || reduced()) return;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) video.play().catch(() => {});
+        else video.pause();
+      },
+      { rootMargin: "200px 0px" },
+    );
+    io.observe(video);
+    return () => io.disconnect();
+  }, []);
+  return (
+    <video
+      ref={ref}
+      src={src}
+      poster={poster}
+      loop
+      muted
+      playsInline
+      preload="metadata"
+      disablePictureInPicture
+      aria-hidden
+      className={`pointer-events-none ${className}`}
+    />
+  );
+}
 
 export default function WorkCartridge({
   work,
@@ -204,6 +239,25 @@ export default function WorkCartridge({
     busy.current = false;
   };
 
+  const actions = (
+    <>
+      <span className={`flex h-12 items-center gap-2.5 rounded-[32px] px-4 font-ui text-[15px] ${plastic.tag}`}>
+        {work.tag.star && <img src="/Star.svg" alt="" width={16} height={16} className="shrink-0" />}
+        {work.tag.label}
+      </span>
+      <button
+        type="button"
+        onClick={play}
+        className="group/btn relative z-20 flex h-12 cursor-pointer items-center gap-2 rounded-[12px] bg-[#1b2330] px-6 font-ui text-[16px] text-white transition-colors duration-300 hover:bg-[#2a3444]"
+      >
+        Know More
+        <svg aria-hidden width="14" height="14" viewBox="0 0 14 14" fill="none" className="transition-transform duration-300 group-hover/btn:translate-x-[2px]">
+          <path d="M5 3L9 7L5 11" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </button>
+    </>
+  );
+
   return (
     <article
       ref={cartRef}
@@ -224,22 +278,30 @@ export default function WorkCartridge({
             </div>
 
             <div className="rounded-[18px] p-[5px]" style={recess(plastic)}>
+              {work.cover ? (
+                // The video is the label, printed edge to edge, with a strip under it for the name.
+                <div ref={labelRef} className="flex flex-col rounded-[12px] p-2 lg:p-2.5" style={{ background: PAPER, boxShadow: LABEL_EDGE }}>
+                  <div className="relative w-full overflow-hidden rounded-[8px]" style={{ aspectRatio: "2 / 1", background: "#F2F0EB" }}>
+                    <LoopVideo src={work.cover.video} poster={work.cover.poster} className="absolute inset-0 h-full w-full object-cover" />
+                    <div aria-hidden className="pointer-events-none absolute inset-0 rounded-[8px] shadow-[inset_0_0_0_1px_rgba(60,52,36,0.08)]" />
+                  </div>
+                  <div className="flex flex-col gap-4 px-2 pt-4 pb-2 sm:flex-row sm:items-center sm:gap-8 lg:px-3 lg:pt-5 lg:pb-3">
+                    <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+                      <h3 className="m-0 font-perfectly-nineties text-[28px] font-semibold leading-[1.1] text-[#1b2330] lg:text-[34px]">{work.title}</h3>
+                      <p className="m-0 font-ui text-[16px] leading-[1.45] text-[#2e3a4a]">{work.description}</p>
+                    </div>
+                    <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>
+                  </div>
+                </div>
+              ) : (
               <div
                 ref={labelRef}
                 className="flex flex-col items-center gap-8 rounded-[12px] p-5 lg:flex-row lg:items-stretch lg:gap-10 lg:p-7"
-                style={{ background: PAPER, boxShadow: "0 1px 0 rgba(255,255,255,0.7), 0 0 0 1px rgba(60,52,36,0.06)" }}
+                style={{ background: PAPER, boxShadow: LABEL_EDGE }}
               >
                 <div className="aspect-video w-full shrink-0 overflow-hidden rounded-[8px] bg-[#EBEAE5] lg:w-[52%]">
                   {work.video ? (
-                    <video
-                      src={work.video}
-                      autoPlay
-                      loop
-                      muted
-                      playsInline
-                      disablePictureInPicture
-                      className="pointer-events-none h-full w-full object-cover"
-                    />
+                    <LoopVideo src={work.video} className="h-full w-full object-cover" />
                   ) : (
                     <div className="flex h-full w-full items-center justify-center font-ui text-[15px] text-ashen">
                       Preview coming soon
@@ -267,24 +329,10 @@ export default function WorkCartridge({
                     ))}
                   </div>
 
-                  <div className="mt-auto flex w-full flex-wrap items-center justify-start gap-2 lg:justify-end">
-                    <span className={`flex h-12 items-center gap-2.5 rounded-[32px] px-4 font-ui text-[15px] ${plastic.tag}`}>
-                      {work.tag.star && <img src="/Star.svg" alt="" width={16} height={16} className="shrink-0" />}
-                      {work.tag.label}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={play}
-                      className="group/btn relative z-20 flex h-12 cursor-pointer items-center gap-2 rounded-[12px] bg-[#1b2330] px-6 font-ui text-[16px] text-white transition-colors duration-300 hover:bg-[#2a3444]"
-                    >
-                      Know More
-                      <svg aria-hidden width="14" height="14" viewBox="0 0 14 14" fill="none" className="transition-transform duration-300 group-hover/btn:translate-x-[2px]">
-                        <path d="M5 3L9 7L5 11" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                      </svg>
-                    </button>
-                  </div>
+                  <div className="mt-auto flex w-full flex-wrap items-center justify-start gap-2 lg:justify-end">{actions}</div>
                 </div>
               </div>
+              )}
             </div>
           </div>
         </div>

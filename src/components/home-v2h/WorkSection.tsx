@@ -22,6 +22,8 @@ export type Work = {
   tag: { label: string; tone: "gold" | "blue"; star?: boolean };
   modal: ModalId; // Know More opens this summary; the full case study is linked from inside it
   video?: string;
+  /** A video made for the card: it fills the whole label, and the name sits in a strip under it. */
+  cover?: { video: string; poster?: string };
 };
 
 const WORK: Work[] = [
@@ -45,6 +47,8 @@ const WORK: Work[] = [
     ],
     tag: { label: "Snapshot · 3 min", tone: "blue" },
     modal: "maven",
+    // Rendered from src/components/maven/card-video by scripts/render-video.mjs
+    cover: { video: "/maven/maven-card.mp4", poster: "/maven/maven-card-poster.webp" },
   },
 ];
 
