@@ -13,7 +13,7 @@
   --small: 1.57em; /* and a small one, and the logos */
 
   position: relative;
-  padding-top: calc(var(--head) - var(--line) * 3.5);
+  padding-top: calc(var(--head) - 0.09em);
   line-height: var(--line);
   letter-spacing: -0.003em;
   color: rgb(0 0 0 / 0.7);
@@ -53,7 +53,7 @@ html:has(.page) {
 /* Beside the cube from the start, as tall as its word: the photo's top and the last line's foot are level with it. */
 .part > .who {
   width: max-content;
-  margin: calc(var(--line) * 1.5) 0 0 var(--push);
+  margin: 0 0 0 var(--push);
 }
 .who img {
   width: calc(var(--cover) / 2);
@@ -61,7 +61,7 @@ html:has(.page) {
   margin: 0.07em 0 0.44em;
 }
 .part > .who + * {
-  margin-top: calc(var(--line) * 5 - 0.45em);
+  margin-top: calc(var(--line) * 2 - 0.45em);
 }
 
 /*
@@ -89,8 +89,12 @@ html:has(.page) {
       animation-timeline: view();
       animation-range: cover var(--from) cover calc(var(--from) + var(--long) / 0.8); /* at the word's foot it has done 80 % of the way */
     }
-    /* The first one is closer than that when the page opens. */
+    /* The first two are closer than that when the page opens. */
     .who + .moves {
+      --long: calc(var(--line) * 2 - 0.45em);
+      animation-range: cover var(--from) cover calc(var(--from) + var(--long) / 0.65);
+    }
+    .who + .moves + .moves {
       --long: calc(var(--line) * 5);
     }
   }
@@ -348,11 +352,10 @@ html:has(.page) {
     text-wrap: pretty; /* no single word on the last line */
   }
   .part > .who {
-    order: -1; /* right under the word */
     margin: 0 0 var(--line);
   }
   .part > .who + * {
-    margin-top: var(--line);
+    margin-top: 0;
   }
   .line {
     display: inline;

@@ -202,14 +202,6 @@ export default function AboutPage() {
       <div ref={gripRef} className={s.grip} />
 
       <section aria-label="Story" className={s.part}>
-        <p className={s.stays}>
-          {lines(
-            "I grew up on a computer with no internet,",
-            <>
-              so <b>the software was the toy.</b>
-            </>,
-          )}
-        </p>
         <div className={`${s.who} ${s.stays}`}>
           <img src={PORTRAIT} alt="" width={420} height={420} />
           <h1>Harsha Peddinti</h1>
@@ -218,6 +210,14 @@ export default function AboutPage() {
             <LocalTime />
           </p>
         </div>
+        <p className={s.moves}>
+          {lines(
+            "I grew up on a computer with no internet,",
+            <>
+              so <b>the software was the toy.</b>
+            </>,
+          )}
+        </p>
         <p className={s.moves}>
           {lines(
             <>
