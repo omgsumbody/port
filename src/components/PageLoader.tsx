@@ -174,7 +174,6 @@ export default function PageLoader() {
       {FRAMES.map(({ src }, i) => (
         <picture key={src}>
           <source media="(width < 48rem)" srcSet={src.replace("loader/", "loader/phone/")} />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             ref={(node) => {
               frames.current[i] = node;
